@@ -11,23 +11,28 @@ const PANEL_ID = "mobile-menu";
 
 export function MobileMenu({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-  // Tying "open" to the pathname it was opened on closes the menu on navigation.
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn === pathname;
+  const [open, setOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
   const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Close on any navigation (back button, logo, in-page links), not just the menu's own links.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
-      setOpenOn(null);
+      setOpen(false);
       buttonRef.current?.focus();
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const close = () => setOpenOn(null);
+  const close = () => setOpen(false);
 
   return (
     <div className="md:hidden">
@@ -37,7 +42,7 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
         aria-expanded={open}
         aria-controls={PANEL_ID}
         aria-label={open ? "Close menu" : "Open menu"}
-        onClick={() => setOpenOn(open ? null : pathname)}
+        onClick={() => setOpen(!open)}
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </NeuButton>
