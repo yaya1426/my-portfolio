@@ -16,6 +16,11 @@ Rules for the agent:
 - **Short intro:** I'm a software engineer with 12+ years of experience building backend systems and web apps. I also teach software engineering and AI in Arabic to 390K+ subscribers on YouTube.
 - **Bio:** I'm a staff-level software engineer with 12+ years of experience in backend engineering, system design, and web development. I've led architecture across 8 product teams, moved systems from a monolith to microservices, and migrated production databases to PostgreSQL. I'm also the founder of Yehia Tech, an Arabic tech education brand and learning platform, where I teach what I learned from real engineering work.
 - **Avatar:** `data/images/yahya.jpeg`
+- **Stats:**
+  - 12+ — years of experience
+  - 390K+ — YouTube subscribers
+  - 80+ — podcast episodes
+  - 8 — product teams
 
 ---
 
@@ -26,8 +31,6 @@ Rules for the agent:
 - **Tools:** Docker, Google Cloud Platform
 - **Architecture:** System Design, Microservices, Event-Driven Architecture, Domain-Driven Design
 - **Soft skills:** Engineering leadership, Mentoring, Technical interviewing, Teaching and public speaking
-
-> "Architecture" is not one of the categories in `docs/portfolio.md`. Ask me before you add it or move these skills.
 
 ---
 
@@ -151,7 +154,7 @@ Rules for the agent:
 - **Featured:** yes
 
 ### Kalam Fel Barmaga (كلام في البرمجة)
-- **Period:** TODO (start date)
+- **Period:** None (no date shown)
 - **Summary:** My Arabic podcast about software engineering and tech careers.
 - **Highlights:**
   - 80+ episodes with tech experts
@@ -170,8 +173,8 @@ Rules for the agent:
 
 ## 6. Contact (`data/contact.ts`)
 
-- **Email:** TODO (a public email I'm happy to show on the website)
-- **Phone:** TODO (or remove it from the page)
+- **Email:** None (no public email)
+- **Phone:** None
 - **Socials:**
   - LinkedIn: https://www.linkedin.com/in/yahyaelarabi
   - YouTube: https://www.youtube.com/@yehiatech
@@ -183,4 +186,4 @@ Rules for the agent:
 ## 7. Images (`data/images/`)
 
 - My photo: `data/images/yahya.jpeg`
-- TODO: one image for each project
+- Project images: None for now

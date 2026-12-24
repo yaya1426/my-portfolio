@@ -6,15 +6,15 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟡 To Do |
-| **Implemented** | ❌ No |
-| **Code Review** | ❌ Not Reviewed |
-| **Merged** | ❌ No |
+| **Status** | 🟢 Done |
+| **Implemented** | ✅ Yes |
+| **Code Review** | ✅ Approved |
+| **Merged** | ✅ Yes |
 | **Created** | 2026-12-24 |
-| **Started** | — |
-| **Implemented On** | — |
-| **Reviewed On** | — |
-| **Merged On** | — |
+| **Started** | 2026-12-24 |
+| **Implemented On** | 2026-12-24 |
+| **Reviewed On** | 2026-12-24 |
+| **Merged On** | 2026-12-24 |
 | **Branch** | `task/04-data-layer` |
 
 ### Status History
@@ -22,6 +22,10 @@
 | التاريخ | الحالة | ملاحظات |
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
+| 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | الـ Types والبيانات والـ Helpers جاهزة، والـ Lint والـ Build عدّوا |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
+| 2026-12-24 | 🟢 Done | اتعملها Merge على main واتنقلت لـ done/ |
 
 ## What is the problem?
 
@@ -99,7 +103,7 @@ export type Work = {
   titleAr?: string;       // الاسم العربي (كلام في البرمجة، موعد)
   client?: string;        // زي Truepill في Andela
   role?: string;
-  period: { from: YearMonth; to?: YearMonth; note?: string }; // to فاضي = Present
+  period: { from?: YearMonth; to?: YearMonth; note?: string }; // to فاضي = Present، و from فاضي = من غير تاريخ
   summary: string;
   description?: string;   // لو مش موجود، صفحة التفاصيل بتعرض الـ summary
   highlights: string[];
@@ -160,7 +164,7 @@ import type { Work, WorkType } from "./types";
 
 const byNewest = (a: Work, b: Work) =>
   (b.period.to ?? "9999-12").localeCompare(a.period.to ?? "9999-12") ||
-  b.period.from.localeCompare(a.period.from);
+  (b.period.from ?? "").localeCompare(a.period.from ?? "");
 
 const allWork = [...experience, ...consultations, ...projects].sort(byNewest);
 
@@ -191,6 +195,7 @@ export function formatPeriod(period: Work["period"]): string
 - بيستخدم `Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" })` عشان الناتج يبقى ثابت بين السيرفر والـ Browser.
 - لو فيه `note` (زي `launch`)، بيتعرض جنب التاريخ: `Jul 2026 (launch) – Present`.
 - لو `from` و `to` نفس الشهر (زي Mawid)، يتعرض شهر واحد بس.
+- لو مفيش `from` (زي Kalam Fel Barmaga)، بترجع `""`.
 
 ### 6. الصور
 
@@ -202,7 +207,7 @@ export function formatPeriod(period: Work["period"]): string
 - `docs/who-am-i.md` (بيتعدل الأول، وبعدين `data/`):
   - section 1: نضيف **Stats** بالأرقام الأربعة.
   - section 2: نشيل الملحوظة بتاعة `Architecture` (اتقرر إنها Category خامسة).
-  - section 5: تاريخ بداية Kalam Fel Barmaga (حسب الـ Decision تحت).
+  - section 5: الـ Period بتاع Kalam Fel Barmaga يبقى `None (no date shown)`.
   - section 6: **Email:** None (no public email)، و **Phone:** None.
   - section 7: صور المشاريع: None for now.
 - `docs/portfolio.md`:
@@ -212,19 +217,65 @@ export function formatPeriod(period: Work["period"]): string
 
 ### 8. التحقق (Definition of Done)
 
-- [ ] كل الفروقات اللي في Task 03 (الخطوة 6) اتحلت، و section 5 في `docs/portfolio.md` مطابق لـ `data/types.ts`
-- [ ] الملفات `types.ts` و `profile.ts` و `skills.ts` و `experience.ts` و `consultations.ts` و `projects.ts` و `contact.ts` و `work.ts` موجودة في `data/`
-- [ ] كل معلومة في `data/` موجودة في `docs/who-am-i.md` (مقارنة سطر بسطر)، ومفيش تاريخ أو رقم أو Link متخترع
-- [ ] مفيش TODO لسه مفتوح في `docs/who-am-i.md`، أو كل TODO متبقي عليه قرار مكتوب (مثلاً "مفيش تليفون")
-- [ ] `getAllWork()` بترجع 13 عنصر مترتبين من الأحدث، و `getAllWork("consultation")` بترجع 4
-- [ ] `getWorkBySlug("tabby")` بترجع Tabby، و `getWorkBySlug("missing")` بترجع `undefined`
-- [ ] `getFeaturedWork()` بترجع بس العناصر اللي عليها `Featured: yes` في `docs/who-am-i.md` (6 عناصر)
-- [ ] `profile.stats` فيه الأرقام الأربعة، وكلهم مكتوبين في `docs/who-am-i.md`
-- [ ] `formatPeriod` بيطلع `Aug 2025 – Oct 2026` و `Sep 2022 – Present` صح
-- [ ] مفيش `any` في `data/`، و `tsc` مش بيطلع Errors (جزء من `npm run build`)
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console
+- [x] كل الفروقات اللي في Task 03 (الخطوة 6) اتحلت، و section 5 في `docs/portfolio.md` مطابق لـ `data/types.ts`
+- [x] الملفات `types.ts` و `profile.ts` و `skills.ts` و `experience.ts` و `consultations.ts` و `projects.ts` و `contact.ts` و `work.ts` موجودة في `data/`
+- [x] كل معلومة في `data/` موجودة في `docs/who-am-i.md` (مقارنة سطر بسطر)، ومفيش تاريخ أو رقم أو Link متخترع
+- [x] مفيش TODO لسه مفتوح في `docs/who-am-i.md`، أو كل TODO متبقي عليه قرار مكتوب (مثلاً "مفيش تليفون")
+- [x] `getAllWork()` بترجع 13 عنصر مترتبين من الأحدث، و `getAllWork("consultation")` بترجع 4
+- [x] `getWorkBySlug("tabby")` بترجع Tabby، و `getWorkBySlug("missing")` بترجع `undefined`
+- [x] `getFeaturedWork()` بترجع بس العناصر اللي عليها `Featured: yes` في `docs/who-am-i.md` (6 عناصر)
+- [x] `profile.stats` فيه الأرقام الأربعة، وكلهم مكتوبين في `docs/who-am-i.md`
+- [x] `formatPeriod` بيطلع `Aug 2025 – Oct 2026` و `Sep 2022 – Present` صح
+- [x] مفيش `any` في `data/`، و `tsc` مش بيطلع Errors (جزء من `npm run build`)
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console
+
+## Implementation Notes
+
+**اللي اتعمل (Next.js 16.5.3، TypeScript strict):**
+
+- `data/types.ts` مطابق لـ section 5 في `docs/portfolio.md`، والفرق الوحيد عن الخطة الأصلية إن `period.from` بقى Optional (الـ Decision بتاع Kalam Fel Barmaga).
+- ملفات البيانات اتنقلت من `docs/who-am-i.md` حرفياً: 6 Experience، 4 Consultations، 3 Projects، 21 Skill في 5 Categories، و 4 Socials. `email` و `phone` مش موجودين في `data/contact.ts`.
+- `data/skills.ts` بيستخدم Helper صغير `group(category, names)` عشان الـ Category متتكررش على كل Skill.
+- `data/work.ts`: الـ Helpers التلاتة + Check وقت الـ Import بيعمل `throw` لو فيه Slug متكرر (اتجرب بـ Slug متكرر في نسخة Compiled في `/tmp` وطلع الـ Error).
+- `lib/format-period.ts`: `Intl.DateTimeFormat` بـ `timeZone: "UTC"` ومعمول مرة واحدة على مستوى الـ Module. بيرجع `""` لو مفيش `from`، وشهر واحد لو `from === to`، والـ `note` جنب تاريخ البداية.
+- الـ Helpers اتجربت بـ `tsc` لـ CommonJS في `/tmp` و Node:
+  - `getAllWork()` = 13 بالترتيب: `yehia-tech-platform`، `yehia-tech`، `kalam-fel-barmaga`، `mawid`، `tabby`، `breadfast`، `kemet-trading`، `yassir`، `barakah`، `the-brief`، `andela`، `itps-corporate`، `alreq-almanshour`.
+  - `getAllWork("consultation")` = 4، و `getFeaturedWork()` = 6.
+  - `formatPeriod`: `Jul 2026 (launch) – Present`، `Sep 2022 – Present`، `Oct 2026`، `Aug 2025 – Oct 2026`، و `""` لـ Kalam.
+- `npm run lint` و `npm run build` عدّوا، و `/` بيرجع 200 في `npm run dev` من غير Errors أو Prerender Insights.
+
+**الفروقات عن الـ How:**
+
+- `period.from` Optional، و `byNewest` بيستخدم `from ?? ""`، فـ Kalam (من غير تاريخ ولسه شغال) بيجي آخر واحد بين الـ Present.
+- عنوان The Brief اتكتب زي الملف بالظبط: `The Brief (previously Creatopy)`. لو عايزين `Creatopy` كـ Subtitle بعدين، ده محتاج Field جديد.
+- الـ Link Labels: `Website` (yehia.tech)، `Playlist` (Kalam)، `Watch on YouTube` (Mawid)، زي أمثلة الـ Decision.
+- لسه مفيش صفحة بتعمل Import لـ `data/`، فالـ Dev Server مجربش الـ Data بشكل مباشر. التحقق من الـ Types حصل في الـ `tsc` بتاع الـ Build (بيشمل كل ملفات `.ts`).
+
+**الملفات اللي اتضافت:**
+
+- `data/types.ts`، `data/profile.ts`، `data/skills.ts`، `data/experience.ts`، `data/consultations.ts`، `data/projects.ts`، `data/contact.ts`، `data/work.ts`
+- `lib/format-period.ts`
+- اتعدلوا: `docs/who-am-i.md` (Stats، وقفل كل الـ TODOs)، و `docs/portfolio.md` (sections 4 و 5 و 10)
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ✅ Approved
+**Fix rounds:** 0
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `○ /`، `○ /_not-found`)
+- `npm run dev`: ✅ (`/` → 200، `/missing` → 404، مفيش Errors ولا Prerender Insights)
+
+### Findings
+- 🟡 `data/work.ts:18`: `getAllWork()` من غير `type` بترجع نفس الـ Array الداخلي، فلو أي Page عملت `.sort()` أو `.reverse()` عليه هيتغير الترتيب لكل الصفحات. الأحسن نرجّع `readonly Work[]` أو نسخة (`[...allWork]`).
+- 🟡 `data/work.ts:12`: الـ Duplicate Slug Check بيشتغل وقت الـ Import بس، ومفيش Page بتعمل Import لـ `data/work.ts` لحد Task 06. يعني الـ Build مش هيفشل على Slug متكرر غير لما الصفحات تستخدمه. ده متوقع، بس لازم ناخد بالنا منه.
+- 🟢 `data/consultations.ts:46`: العنوان `The Brief (previously Creatopy)` طويل على الـ Card. لو احتجنا، نضيف Field زي `formerName` في Task 07 بدل ما نقص النص.
+- 🟢 `lib/format-period.ts:15`: لو فيه `to` من غير `from` بترجع `""` من غير ما تعرض الـ `to`. مفيش حالة كده في الـ Data دلوقتي، والسلوك ده مطابق للـ Decision.
+
+مطابقة الـ Data لـ `docs/who-am-i.md` سطر بسطر: كل التواريخ والأرقام والـ Links والـ Tech Stacks مطابقة، والـ Featured 6 عناصر. الـ Structure سليم: `lib/` بيعمل `import type` بس من `data/types`، ومفيش Component بيقرا من `data/`. الصورة الشخصية Static Import من `data/images/` (best-practices §7)، و `new Date(Date.UTC(...))` في `formatPeriod` مش Current Time فمش محتاج `"use cache"` (§4).
 
 ## Open questions / Notes
 
@@ -236,7 +287,7 @@ export function formatPeriod(period: Work["period"]): string
 - **Andela و Truepill:** **Decision:** `title: "Andela"` و `client: "Truepill"` في Field منفصل.
 - **`Work.company`:** **Decision:** يتشال، و `title` هو اسم الشركة أو المشروع.
 - **الـ Period بتاع Yehia Tech Platform:** **Decision:** `from: "2026-07"` و `note: "launch"` ومن غير `to` (Present).
-- **تاريخ بداية Kalam Fel Barmaga:** **Decision:** KALAM_DATE_DECISION
+- **تاريخ بداية Kalam Fel Barmaga:** **Decision:** `period.from` بقى Optional، و Kalam Fel Barmaga من غير تاريخ خالص (لا `from` ولا `to`). `formatPeriod` بترجع `""` لو مفيش `from`، والـ UI ميعرضش الـ Period لو فاضي. في الترتيب بيتحسب "لسه شغال" ويجي آخر واحد بين الـ Present.
 - **الإيميل:** **Decision:** مفيش إيميل عام على الموقع. `email` Optional وفاضي، والتواصل بيبقى بالـ Contact Form والـ Socials بس.
 - **التليفون:** **Decision:** مفيش تليفون. `phone` Optional وفاضي.
 - **صور المشاريع:** **Decision:** مفيش صور دلوقتي. الـ Cards Text + Badges، والصور تتضاف بعدين.

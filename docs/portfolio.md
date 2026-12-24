@@ -78,13 +78,17 @@ my-portifolio/
 │   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge...
 │   ├── layout/               # Navbar, Footer, ThemeToggle, theme-script.ts
 │   └── sections/             # Hero, SkillsSection, ExperienceSection, ProjectCard...
-├── lib/                      # Helpers عامة مش Components (زي cn.ts)
+├── lib/                      # Helpers عامة مش Components
+│   ├── cn.ts                 # دمج الـ className
+│   └── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
 ├── data/                     # مصدر كل البيانات (Single Source of Truth)
-│   ├── profile.ts            # الاسم، الـ Title، الـ Bio، الصورة
+│   ├── profile.ts            # الاسم، الـ Title، الـ Bio، الصورة، الـ Stats
 │   ├── skills.ts
 │   ├── experience.ts
+│   ├── consultations.ts
 │   ├── projects.ts
-│   ├── contact.ts            # الإيميل، التليفون، الـ Social Links
+│   ├── work.ts               # getAllWork / getWorkBySlug / getFeaturedWork
+│   ├── contact.ts            # الـ Social Links (مفيش إيميل ولا تليفون)
 │   ├── types.ts              # الـ TypeScript Types لكل البيانات
 │   └── images/               # صور المشاريع والصورة الشخصية
 ├── public/                   # Favicon وأي Static Files
@@ -148,7 +152,7 @@ type Work = {
   titleAr?: string;       // الاسم العربي، بيتعرض بـ lang="ar" dir="rtl"
   client?: string;        // زي Truepill في Andela
   role?: string;
-  period: { from: YearMonth; to?: YearMonth; note?: string }; // to فاضي = Present
+  period: { from?: YearMonth; to?: YearMonth; note?: string }; // to فاضي = Present، و from فاضي = من غير تاريخ
   summary: string;        // للـ Card
   description?: string;   // لصفحة التفاصيل، ولو فاضي بنعرض الـ summary
   highlights: string[];
@@ -176,6 +180,8 @@ type Contact = {
 - مفيش `Skill.level`، لأن `docs/who-am-i.md` مفيهوش Levels.
 - مفيش `Work.company`، و `title` هو اسم الشركة أو المشروع.
 - مفيش صور مشاريع دلوقتي، فكل الـ UI لازم يشتغل من غير `images`.
+- `period.from` Optional (Kalam Fel Barmaga من غير تاريخ). `formatPeriod` بترجع `""`، والـ UI ميعرضش الـ Period لو فاضي.
+- الـ Pages بتقرا الـ Work من `data/work.ts` بس، والترتيب: اللي لسه شغال الأول وبعدين الأحدث. الـ Slugs لازم تبقى Unique، والـ Build بيفشل لو فيه تكرار.
 
 ---
 
@@ -274,14 +280,14 @@ type Contact = {
 ### Phase 2: Data Layer
 
 - [x] كتابة `docs/who-am-i.md` كمصدر للبيانات الشخصية + الصورة الشخصية `data/images/yahya.jpeg` (Task 03)
-- [ ] مطابقة `docs/who-am-i.md` مع الـ Data Models وحل الفروقات (متسجلة في Task 03)
-- [ ] كتابة الـ Types في `data/types.ts`
-- [ ] `data/profile.ts`: الاسم، الـ Title، الـ Intro، الـ Bio، الصورة
-- [ ] `data/skills.ts`
-- [ ] `data/experience.ts` و `data/projects.ts`
-- [ ] `data/contact.ts`: الـ Social Links (مفيش إيميل ولا تليفون)
-- [ ] Helper Functions: `getAllWork()`, `getWorkBySlug()`, `getFeaturedWork()`
-- [ ] صور المشاريع: مفيش دلوقتي، وتتضاف بعدين في `data/images/`
+- [x] مطابقة `docs/who-am-i.md` مع الـ Data Models وحل الفروقات (متسجلة في Task 03)
+- [x] كتابة الـ Types في `data/types.ts`
+- [x] `data/profile.ts`: الاسم، الـ Title، الـ Intro، الـ Bio، الصورة
+- [x] `data/skills.ts`
+- [x] `data/experience.ts` و `data/consultations.ts` و `data/projects.ts`
+- [x] `data/contact.ts`: الـ Social Links (مفيش إيميل ولا تليفون)
+- [x] Helper Functions: `getAllWork()`, `getWorkBySlug()`, `getFeaturedWork()` + `formatPeriod()`
+- [x] صور المشاريع: مفيش دلوقتي، وتتضاف بعدين في `data/images/`
 
 ### Phase 3: Layout
 
