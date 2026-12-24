@@ -6,14 +6,14 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Merged On** | — |
-| **Branch** | — |
+| **Branch** | `main` |
 
 ### Status History
 
@@ -21,6 +21,8 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🔵 In Progress | كل الخطوات خلصت ما عدا أول Commit: مستني Git Identity |
+| 2026-12-24 | 🟣 Implemented | اتعمل الـ Commit (`2cfdc28`)، ومستنية تجربتك والموافقة عشان تتنقل لـ `done/` |
 
 ## What is the problem?
 
@@ -104,14 +106,25 @@ git commit -m "chore: project setup with Next.js, TypeScript, Tailwind"
 
 ### 6. التحقق (Definition of Done)
 
-- [ ] `npm run dev` شغال، والصفحة الرئيسية بتعرض العنوان المؤقت من غير Errors في الـ Terminal أو الـ Browser Console
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors
-- [ ] `package.json` فيه آخر إصدار من `next` و `react`
-- [ ] مفيش `src/`، و `app/` في الـ Root
-- [ ] `tsconfig.json` فيه الـ Alias `"@/*": ["./*"]`
-- [ ] الـ Folders `components/ui` و `components/layout` و `components/sections` و `data/images` موجودين
-- [ ] `git log` فيه Commit الـ Setup، و `git status` نضيف
+- [x] `npm run dev` شغال، والصفحة الرئيسية بتعرض العنوان المؤقت من غير Errors في الـ Terminal أو الـ Browser Console
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors
+- [x] `package.json` فيه آخر إصدار من `next` و `react`
+- [x] مفيش `src/`، و `app/` في الـ Root
+- [x] `tsconfig.json` فيه الـ Alias `"@/*": ["./*"]`
+- [x] الـ Folders `components/ui` و `components/layout` و `components/sections` و `data/images` موجودين
+- [x] `git log` فيه Commit الـ Setup، و `git status` نضيف
+
+## Implementation Notes
+
+اللي حصل فعلاً وقت التنفيذ (2026-12-24):
+
+- **الإصدارات:** Next.js `16.5.3`، React `19.3.1`، Tailwind CSS `4.3.3`، ESLint `10`، Node `v24.22.1`، npm `11.19.1`.
+- **`next.config.ts`:** الـ Installer فعّل `cacheComponents` و `partialPrefetching`، وربط Tailwind بـ Turbopack عن طريق `@tailwindcss/turbopack`. سبناهم زي ما هما.
+- **`AGENTS.md`:** الـ Installer عمله، و `next dev` بيرجّعه لو اتمسح، فهيفضل في الـ Repo.
+- **`globals.css`:** سبنا جنب `@import "tailwindcss";` الـ Mapping بتاع Geist (`--font-sans` و `--font-mono`)، عشان الـ Font يشتغل لحد Task الـ Design System.
+- **`public/`:** بعد ما مسحنا الـ SVGs بقى فاضي، فحطينا فيه `.gitkeep`.
+- **Git:** الـ Installer معملش `git init`، فعملناه يدوي بـ Branch اسمه `main`. الـ Commit اتأجل لحد ما اتظبط الـ Git Identity، وبعدها اتعمل (`2cfdc28`).
 
 ## Open questions / Notes
 
