@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/09-contact-page` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | الصفحة والفورم والـ Action جاهزين؛ تجربة الإيميل الحقيقي قبل الـ Finalize |
 
 ## What is the problem?
 
@@ -145,20 +146,46 @@ export function ContactForm({ action }: { action: (s: ContactState, f: FormData)
 
 ### 7. التحقق (Definition of Done)
 
-- [ ] `/contact` بترجع 200 وبتعرض الـ Socials من `data/contact.ts`، ومفيش إيميل أو تليفون فاضي ظاهر
-- [ ] الفورم الفاضي أو بإيميل غلط أو من غير Reason بيرجع Errors تحت الحقول الصح، والقيم (ومعاها الـ Reason) مبتتمسحش
-- [ ] الـ Reason بيظهر في الـ Subject بتاع الإيميل، وقيمة Reason مش من الـ 4 (من الـ DevTools) بترجع Error
-- [ ] الـ Validation شغال على السيرفر حتى لو شلنا `required` من الـ DevTools
-- [ ] رسالة حقيقية بتوصل على `CONTACT_TO_EMAIL`، و Reply عليها بيروح لإيميل اللي بعت
-- [ ] لو الـ Honeypot مليان، الفورم بيقول Success ومفيش إيميل بيتبعت
-- [ ] لو الـ API Key غلط، بتظهر رسالة Error عامة بتشاور على LinkedIn، ومفيش تفاصيل داخلية في الـ Response
-- [ ] الزرار بيبقى `Sending…` و Disabled وقت الإرسال
-- [ ] الـ Errors بتتقري بقارئ الشاشة (`aria-invalid` و `aria-describedby` و `role="alert"`)
-- [ ] مفيش Secret في أي ملف بيروح للـ Browser (نعمل Search في `.next/static` على `RESEND`)
-- [ ] `ContactForm` هو الـ Client Component الوحيد الجديد
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors، و `/contact` بتطلع `○ (Static)` أو `◐ (Partial Prerender)`
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+- [x] `/contact` بترجع 200 وبتعرض الـ Socials من `data/contact.ts`، ومفيش إيميل أو تليفون فاضي ظاهر
+- [x] الفورم الفاضي أو بإيميل غلط أو من غير Reason بيرجع Errors تحت الحقول الصح، والقيم (ومعاها الـ Reason) مبتتمسحش
+- [ ] الـ Reason بيظهر في الـ Subject بتاع الإيميل، وقيمة Reason مش من الـ 4 (من الـ DevTools) بترجع Error. **الجزء التاني اتأكد** (`hacker` بترجع "Please choose a reason.")، والـ Subject هيتأكد مع تجربة الإيميل الحقيقي.
+- [x] الـ Validation شغال على السيرفر حتى لو شلنا `required` من الـ DevTools (ومعاه `noValidate`)
+- [ ] رسالة حقيقية بتوصل على `CONTACT_TO_EMAIL`، و Reply عليها بيروح لإيميل اللي بعت. **مستني الـ Resend Key الحقيقي** في `.env.local`، والتجربة قبل الـ Finalize.
+- [x] لو الـ Honeypot مليان، الفورم بيقول Success ومفيش إيميل بيتبعت (مفيش أي محاولة إرسال في الـ Server Log)
+- [x] لو الـ API Key غلط، بتظهر رسالة Error عامة بتشاور على LinkedIn، ومفيش تفاصيل داخلية في الـ Response (الـ 401 بيتسجل في الـ Server Log بس)
+- [x] الزرار بيبقى `Sending…` و Disabled وقت الإرسال
+- [x] الـ Errors بتتقري بقارئ الشاشة (`aria-invalid` و `aria-describedby` و `role="alert"`)
+- [x] مفيش Secret في أي ملف بيروح للـ Browser (نعمل Search في `.next/static` على `RESEND`)
+- [x] `ContactForm` هو الـ Client Component الوحيد الجديد
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors، و `/contact` بتطلع `○ (Static)` أو `◐ (Partial Prerender)`
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+
+## Implementation Notes
+
+- اتعمل على Next.js 16.5.3 و React 19.3.1، من غير أي Dependency جديدة.
+- `app/contact/page.tsx`: Server Component، `metadata` (title و description و canonical)، عمودين على الـ Desktop (`md:grid-cols-[2fr_3fr]`) وعمود واحد على الموبايل. الـ Socials في `NeuCard` بالـ Label جنب الـ Icon، والإيميل والتليفون بيظهروا بس لو اتضافوا في `data/contact.ts`. بتبعت `sendContactMessage` كـ Prop `action`، و `linkedInUrl` من `data/contact.ts`.
+- `app/contact/actions.ts`: زي الـ How (Honeypot ← Validation يدوي بعد `trim()` ← `sendEmail`). الفرق:
+  - الـ Constants والـ Types (`contactReasons` و `contactLimits` و `ContactState`) اتنقلوا لـ `lib/contact-form.ts`، لأن ملف `"use server"` بيعمل Export لـ Async Functions بس، والفورم محتاجهم كمان.
+  - الإيميل عليه حد أقصى 254 حرف، والـ Subject بياخد الـ Label (`Hiring`) مش الـ Value (`hiring`).
+  - رسالة الـ Error العامة نص بس، والـ Link لـ LinkedIn بيترندر في الفورم (`Open LinkedIn`) بدل ما الـ URL يتكتب في النص.
+- `lib/email.ts`: زي الـ How، ومعاه:
+  - لو أي Env Variable ناقص بيرجع `false` من غير Request.
+  - `AbortSignal.timeout(10_000)`، و `try/catch` للـ Network Errors.
+  - `console.error` بالـ Status بس (من غير الـ Key أو الـ Body).
+  - الـ `text` فيه اسم وإيميل وسبب المرسل فوق الرسالة.
+- `server-only`: **مااتسطبش**. Next بيتعامل مع `import "server-only"` داخلياً (`app/guides/data-security.md`: "The contents of these packages from NPM are not used")، والـ Lint والـ TypeScript عدّوا من غيره. ده أقل من الـ How (اللي كان بيقول نسطبه لو مش موجود)، واتكتب في `docs/portfolio.md` section 7.
+- `components/sections/ContactForm.tsx` (Client): `useActionState` زي الـ How. تفاصيل:
+  - الـ Reason: `<fieldset role="radiogroup">` بـ `aria-labelledby` على الـ `legend`، والـ Radios `sr-only` جوه Labels بـ `has-checked:` و `has-focus-visible:` (Tailwind 4). الـ `aria-invalid` على الـ Group مش على الـ Radios، لأن `jsx-a11y` قال إن `radio` مبيدعمهوش.
+  - الـ Success: رسالة مكان الفورم جوه `role="status"`، والـ Focus بيروح لعنوانها، عشان الزرار اللي كان عليه الـ Focus بيختفي.
+  - الـ Honeypot: `company` جوه `div` عليه `sr-only` و `aria-hidden`، والـ Input عليه `tabIndex={-1}` و `autoComplete="off"`.
+- `NeuInput` و `NeuTextarea`: Prop `error` جديد بيضيف `aria-invalid` و `aria-describedby` و `FieldError` تحت الحقل. الـ Helpers (`errorProps` و `FieldError`) Exported من `NeuInput.tsx` جنب `fieldClasses`. الـ Errors بلون الـ Accent، والحقل الغلط عليه Outline بنفس اللون (`aria-invalid:outline-accent`)، لأن مفيش Token للـ Error.
+- `.env.example` (جديد)، و `.gitignore` بقى فيه `!.env.example` لأن `.env*` كان بيتجاهله.
+- التجارب:
+  - اتعملت في الـ Browser على `npm run dev`.
+  - الـ Wrong Key اتجرب بـ `.env.local` مؤقت (`re_invalid_test_key`) واتمسح بعدها.
+  - الـ Search في `.next/static` على `RESEND` و `api.resend.com` والـ Key المؤقت ملقاش حاجة.
+- **فاضل:** تجربة إرسال حقيقية بالـ Resend Key (البند ده والـ Subject مش متعلّم عليهم). القرار إنها تتعمل قبل `finalize-task`.
 
 ## Open questions / Notes
 
@@ -167,4 +194,5 @@ export function ContactForm({ action }: { action: (s: ContactState, f: FormData)
 - **الإيميل اللي بيبعت (`CONTACT_FROM_EMAIL`):** **Decision:** `onboarding@resend.dev` مؤقتاً، ويتغير لإيميل على الـ Domain النهائي في Task 11.
 - **حقل "Reason":** **Decision:** نضيفه كـ Radio Buttons (Hiring / Freelance / Consultation / Other) جوه `ContactForm`، ومفيش `NeuSelect` جديد. الـ Reason بيظهر في الـ Subject.
 - **Rate Limiting:** **Decision:** الـ Honeypot بس دلوقتي، ونضيف Cloudflare Turnstile بعدين لو جالنا Spam.
+- **تجربة الإيميل الحقيقي:** **Decision:** تتأجل لحد ما الـ Resend Key يتحط في `.env.local`، وتتعمل قبل `finalize-task` (اتسأل أثناء التنفيذ).
 - **Notes:** مفيش إيميل عام، فالفورم هو الطريقة الوحيدة المباشرة للتواصل غير LinkedIn. لازم يتجرب برسالة حقيقية قبل الـ Merge.
