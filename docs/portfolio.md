@@ -79,15 +79,18 @@ my-portifolio/
 ├── components/               # كل الـ Components (Server و Client)
 │   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge, SocialIcon (+ Menu/Close)...
 │   ├── layout/               # Navbar, NavLink, MobileMenu, Footer, ThemeToggle, theme-script.ts
-│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, WorkGrid, WorkDetails, Reveal
+│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, WorkGrid, WorkDetails, ContactForm, Reveal
 ├── lib/                      # Helpers عامة مش Components
 │   ├── cn.ts                 # دمج الـ className
+│   ├── contact-form.ts       # الـ Reasons والـ Limits والـ ContactState (مشتركين بين الـ Action والفورم)
+│   ├── email.ts              # sendEmail() بـ Resend (server-only)
 │   ├── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
 │   ├── og.ts                 # ألوان ومقاس وخطوط الـ OG Images
 │   ├── site.ts               # siteConfig: الاسم، الـ URL، الـ Nav
 │   └── work-type.ts          # أسماء الـ WorkType للعرض
 ├── assets/fonts/             # Manrope TTF + OFL.txt (للـ ImageResponse بس)
 ├── proxy.ts                  # 404 حقيقي للـ Slugs المش موجودة
+├── .env.example              # أسماء الـ Env Variables من غير قيم (القيم في .env.local و Vercel)
 ├── data/                     # مصدر كل البيانات (Single Source of Truth)
 │   ├── profile.ts            # الاسم، الـ Title، الـ Bio، الصورة، الـ Stats
 │   ├── skills.ts
@@ -242,6 +245,9 @@ type Contact = {
 - **قرار:** الرسايل بتوصل بـ Resend عن طريق `fetch` على الـ REST API، من غير SDK (Task 09).
 - الإيميل اللي بيستقبل (`CONTACT_TO_EMAIL`) خاص، وفي الـ Env Variables بس. الإيميل اللي بيبعت `onboarding@resend.dev` لحد ما الـ Domain يتعمله Verify في Task 11.
 - الفورم هو الطريقة الوحيدة المباشرة للتواصل (مفيش إيميل عام)، فلازم يتجرب برسالة حقيقية.
+- `import "server-only"` من غير ما نسطب الـ Package، لأن Next بيتعامل معاه داخلياً (`app/guides/data-security.md`). نسطبه بس لو Lint Rule اشتكت (Task 09).
+- ملف `"use server"` بيعمل Export لـ Async Functions بس، فالـ Constants والـ Types المشتركة مع الفورم في `lib/contact-form.ts`.
+- الـ Errors بلون الـ Accent (مفيش Token للـ Error)، والحقل عليه `aria-invalid` و Outline بنفس اللون. `NeuInput` و `NeuTextarea` بياخدوا Prop `error`.
 
 ---
 
@@ -337,11 +343,11 @@ type Contact = {
 
 ### Phase 7: Contact Page (`/contact`)
 
-- [ ] بيانات التواصل (الـ Socials) من `data/contact.ts`
-- [ ] Contact Form بـ `NeuInput` و `NeuTextarea` و Reason (Radio Buttons)
-- [ ] Server Action + Validation + Honeypot
-- [ ] حالات الـ Loading والـ Success والـ Error (`useActionState`)
-- [ ] ربط الفورم بوسيلة الإرسال اللي هنختارها
+- [x] بيانات التواصل (الـ Socials) من `data/contact.ts`
+- [x] Contact Form بـ `NeuInput` و `NeuTextarea` و Reason (Radio Buttons)
+- [x] Server Action + Validation + Honeypot
+- [x] حالات الـ Loading والـ Success والـ Error (`useActionState`)
+- [x] ربط الفورم بـ Resend (الكود جاهز، والتجربة برسالة حقيقية في Task 11)
 
 ### Phase 8: SEO و Polish
 

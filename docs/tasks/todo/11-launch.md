@@ -108,7 +108,7 @@ Vercel (حسب `app/getting-started/deploying.md`)، بنبدأ بالـ Hobby P
 - [ ] `npm run build` محلياً وعلى Vercel من غير Errors
 - [ ] الموقع Live على الـ Domain بـ HTTPS، والـ `www` بيعمل Redirect على الـ Domain من غير `www`
 - [ ] `NEXT_PUBLIC_SITE_URL` هو الـ Domain النهائي، والـ Canonical والـ OG والـ Sitemap بيستخدموه
-- [ ] رسالة من الفورم على الـ Live Site وصلت، والـ Reply بيروح للي بعت
+- [ ] رسالة من الفورم على الـ Live Site وصلت، والـ Subject فيه الـ Reason (`Portfolio [Hiring]: …`)، والـ Reply بيروح للي بعت. دي أول تجربة إرسال حقيقية (اتأجلت من Task 09).
 - [ ] كل الصفحات شغالة على موبايل حقيقي وعلى Desktop في الـ Theme الاتنين
 - [ ] الـ OG Preview سليم على LinkedIn
 - [ ] Lighthouse على الـ Live URL أكتر من 90 في الأربع Categories
