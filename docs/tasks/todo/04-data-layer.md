@@ -6,12 +6,12 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟡 To Do |
+| **Status** | 🔵 In Progress |
 | **Implemented** | ❌ No |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
-| **Started** | — |
+| **Started** | 2026-12-24 |
 | **Implemented On** | — |
 | **Reviewed On** | — |
 | **Merged On** | — |
@@ -22,6 +22,7 @@
 | التاريخ | الحالة | ملاحظات |
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
+| 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 
 ## What is the problem?
 
@@ -99,7 +100,7 @@ export type Work = {
   titleAr?: string;       // الاسم العربي (كلام في البرمجة، موعد)
   client?: string;        // زي Truepill في Andela
   role?: string;
-  period: { from: YearMonth; to?: YearMonth; note?: string }; // to فاضي = Present
+  period: { from?: YearMonth; to?: YearMonth; note?: string }; // to فاضي = Present، و from فاضي = من غير تاريخ
   summary: string;
   description?: string;   // لو مش موجود، صفحة التفاصيل بتعرض الـ summary
   highlights: string[];
@@ -160,7 +161,7 @@ import type { Work, WorkType } from "./types";
 
 const byNewest = (a: Work, b: Work) =>
   (b.period.to ?? "9999-12").localeCompare(a.period.to ?? "9999-12") ||
-  b.period.from.localeCompare(a.period.from);
+  (b.period.from ?? "").localeCompare(a.period.from ?? "");
 
 const allWork = [...experience, ...consultations, ...projects].sort(byNewest);
 
@@ -191,6 +192,7 @@ export function formatPeriod(period: Work["period"]): string
 - بيستخدم `Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" })` عشان الناتج يبقى ثابت بين السيرفر والـ Browser.
 - لو فيه `note` (زي `launch`)، بيتعرض جنب التاريخ: `Jul 2026 (launch) – Present`.
 - لو `from` و `to` نفس الشهر (زي Mawid)، يتعرض شهر واحد بس.
+- لو مفيش `from` (زي Kalam Fel Barmaga)، بترجع `""`.
 
 ### 6. الصور
 
@@ -202,7 +204,7 @@ export function formatPeriod(period: Work["period"]): string
 - `docs/who-am-i.md` (بيتعدل الأول، وبعدين `data/`):
   - section 1: نضيف **Stats** بالأرقام الأربعة.
   - section 2: نشيل الملحوظة بتاعة `Architecture` (اتقرر إنها Category خامسة).
-  - section 5: تاريخ بداية Kalam Fel Barmaga (حسب الـ Decision تحت).
+  - section 5: الـ Period بتاع Kalam Fel Barmaga يبقى `None (no date shown)`.
   - section 6: **Email:** None (no public email)، و **Phone:** None.
   - section 7: صور المشاريع: None for now.
 - `docs/portfolio.md`:
@@ -236,7 +238,7 @@ export function formatPeriod(period: Work["period"]): string
 - **Andela و Truepill:** **Decision:** `title: "Andela"` و `client: "Truepill"` في Field منفصل.
 - **`Work.company`:** **Decision:** يتشال، و `title` هو اسم الشركة أو المشروع.
 - **الـ Period بتاع Yehia Tech Platform:** **Decision:** `from: "2026-07"` و `note: "launch"` ومن غير `to` (Present).
-- **تاريخ بداية Kalam Fel Barmaga:** **Decision:** KALAM_DATE_DECISION
+- **تاريخ بداية Kalam Fel Barmaga:** **Decision:** `period.from` بقى Optional، و Kalam Fel Barmaga من غير تاريخ خالص (لا `from` ولا `to`). `formatPeriod` بترجع `""` لو مفيش `from`، والـ UI ميعرضش الـ Period لو فاضي. في الترتيب بيتحسب "لسه شغال" ويجي آخر واحد بين الـ Present.
 - **الإيميل:** **Decision:** مفيش إيميل عام على الموقع. `email` Optional وفاضي، والتواصل بيبقى بالـ Contact Form والـ Socials بس.
 - **التليفون:** **Decision:** مفيش تليفون. `phone` Optional وفاضي.
 - **صور المشاريع:** **Decision:** مفيش صور دلوقتي. الـ Cards Text + Badges، والصور تتضاف بعدين.
