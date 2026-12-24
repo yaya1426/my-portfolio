@@ -60,6 +60,7 @@ my-portifolio/
 │   ├── layout.tsx            # Root Layout: Fonts + Theme + Navbar + Footer
 │   ├── page.tsx              # Home
 │   ├── globals.css           # Design Tokens + Themes
+│   ├── fonts.ts              # الخطوط (next/font): Manrope + JetBrains Mono
 │   ├── projects/
 │   │   ├── page.tsx          # كل المشاريع
 │   │   └── [slug]/page.tsx   # تفاصيل مشروع / Experience
@@ -71,8 +72,9 @@ my-portifolio/
 │   └── robots.ts
 ├── components/               # كل الـ Components (Server و Client)
 │   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge...
-│   ├── layout/               # Navbar, Footer, ThemeToggle
+│   ├── layout/               # Navbar, Footer, ThemeToggle, theme-script.ts
 │   └── sections/             # Hero, SkillsSection, ExperienceSection, ProjectCard...
+├── lib/                      # Helpers عامة مش Components (زي cn.ts)
 ├── data/                     # مصدر كل البيانات (Single Source of Truth)
 │   ├── profile.ts            # الاسم، الـ Title، الـ Bio، الصورة
 │   ├── skills.ts
@@ -96,6 +98,8 @@ my-portifolio/
 - أي Component ميبقاش Client (`"use client"`) إلا لو محتاج State أو Events أو Browser APIs.
 - الـ Components مبتعرفش البيانات بتيجي منين، بتاخدها Props. الـ Pages بس هي اللي بتقرا من `data/`.
 - تعديل المحتوى يحصل في `data/` بس، من غير ما نلمس الـ Components.
+- الـ Helpers العامة (زي `cn` لدمج الـ `className`) في `lib/`.
+- الـ Primitives بتستخدم Logical Properties (`ps-*` / `pe-*` / `ms-*` / `me-*`) بدل `pl-*` / `pr-*`، عشان لو ضفنا عربي بعدين يبقى الـ RTL سهل.
 
 ---
 
@@ -149,7 +153,8 @@ type Contact = {
 - العناصر شكلها طالع من الخلفية أو داخل فيها، باستخدام ظلين: ظل فاتح من فوق-شمال وظل غامق من تحت-يمين.
 - الخلفية والعناصر نفس اللون تقريباً، والعمق بييجي من الظلال.
 - **Raised** (بارز) للـ Cards والـ Buttons، و **Inset** (غاطس) للـ Inputs وحالة الـ Pressed / Active.
-- لون Accent واحد أو اتنين للحاجات المهمة (CTA، Links، Active States) عشان الموقع ميبقاش باهت.
+- لون Accent واحد (Orange) للحاجات المهمة (CTA، Links، Active States) عشان الموقع ميبقاش باهت: `#b93f0b` في الـ Light و `#f97316` في الـ Dark، والاتنين بيعدوا WCAG AA.
+- الخطوط: Manrope للنصوص و JetBrains Mono للكود والـ Badges، بـ `next/font`.
 - Border Radius كبير ومتناسق.
 
 ### الـ Themes: Light و Dark
@@ -195,13 +200,14 @@ type Contact = {
 
 ## 9. قرارات لسه مفتوحة
 
-- [ ] لغة الموقع: English بس، ولا English + عربي (i18n و RTL)؟
-- [ ] Tailwind ولا CSS Modules (الاتنين مدعومين Built-in)؟
+- [x] لغة الموقع: **English بس** دلوقتي، والـ Primitives بـ Logical Properties عشان الـ RTL بعدين (Task 02).
+- [x] Tailwind ولا CSS Modules: **Tailwind** مع الـ Tokens في CSS Variables (Task 02).
 - [ ] هل نحتاج مكتبة Animation (زي Motion) ولا الـ CSS كفاية؟
 - [ ] وسيلة استقبال رسايل الـ Contact Form.
 - [ ] الـ Hosting: Vercel (الأنسب لـ Next) ولا حاجة تانية؟
 - [ ] الـ Domain.
-- [ ] الـ Accent Colors النهائية.
+- [x] الـ Accent Colors النهائية: **Orange** لون واحد، `#b93f0b` (Light) و `#f97316` (Dark) (Task 02).
+- [x] الخطوط: **Manrope** + **JetBrains Mono** (Task 02).
 
 ---
 
@@ -217,12 +223,12 @@ type Contact = {
 
 ### Phase 1: Design System
 
-- [ ] تعريف الـ Design Tokens (ألوان، ظلال، Radius، Spacing) للـ Light والـ Dark في `globals.css`
-- [ ] ربط الـ Tokens بـ Tailwind
-- [ ] اختيار الخطوط وتحميلها بـ `next/font`
-- [ ] الـ Theme Logic: Inline Script + `ThemeToggle` (Client Component) + `localStorage`
-- [ ] الـ UI Primitives: `NeuCard`, `NeuButton`, `NeuInput`, `NeuTextarea`, `Badge`, `Section`
-- [ ] مراجعة الـ Contrast والـ Focus States في الـ Theme الاتنين
+- [x] تعريف الـ Design Tokens (ألوان، ظلال، Radius، Spacing) للـ Light والـ Dark في `globals.css`
+- [x] ربط الـ Tokens بـ Tailwind
+- [x] اختيار الخطوط وتحميلها بـ `next/font`
+- [x] الـ Theme Logic: Inline Script + `ThemeToggle` (Client Component) + `localStorage`
+- [x] الـ UI Primitives: `NeuCard`, `NeuButton`, `NeuInput`, `NeuTextarea`, `Badge`, `Section`
+- [x] مراجعة الـ Contrast والـ Focus States في الـ Theme الاتنين
 
 ### Phase 2: Data Layer
 

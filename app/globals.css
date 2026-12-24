@@ -1,6 +1,81 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --radius-sm: 0.75rem;
+  --radius: 1.25rem;
+  --radius-lg: 2rem;
+  --shadow-distance: 6px;
+  --shadow-blur: 14px;
+  --shadow-distance-sm: 3px;
+  --shadow-blur-sm: 7px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e6e9ef;
+  --surface: #e6e9ef;
+  --text: #1f2430;
+  --text-muted: #4a5163;
+  --accent: #b93f0b;
+  --accent-contrast: #ffffff;
+  --shadow-light: #ffffff;
+  --shadow-dark: #b8bec9;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #23262d;
+  --surface: #23262d;
+  --text: #e8eaf0;
+  --text-muted: #a9afbd;
+  --accent: #f97316;
+  --accent-contrast: #0f1115;
+  --shadow-light: #2d3139;
+  --shadow-dark: #181a1f;
+}
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --radius-neu-sm: var(--radius-sm);
+  --radius-neu: var(--radius);
+  --radius-neu-lg: var(--radius-lg);
+
+  --shadow-raised:
+    var(--shadow-distance) var(--shadow-distance) var(--shadow-blur) var(--shadow-dark),
+    calc(var(--shadow-distance) * -1) calc(var(--shadow-distance) * -1) var(--shadow-blur) var(--shadow-light);
+  --shadow-raised-sm:
+    var(--shadow-distance-sm) var(--shadow-distance-sm) var(--shadow-blur-sm) var(--shadow-dark),
+    calc(var(--shadow-distance-sm) * -1) calc(var(--shadow-distance-sm) * -1) var(--shadow-blur-sm) var(--shadow-light);
+  --shadow-inset:
+    inset var(--shadow-distance) var(--shadow-distance) var(--shadow-blur) var(--shadow-dark),
+    inset calc(var(--shadow-distance) * -1) calc(var(--shadow-distance) * -1) var(--shadow-blur) var(--shadow-light);
+  --shadow-inset-sm:
+    inset var(--shadow-distance-sm) var(--shadow-distance-sm) var(--shadow-blur-sm) var(--shadow-dark),
+    inset calc(var(--shadow-distance-sm) * -1) calc(var(--shadow-distance-sm) * -1) var(--shadow-blur-sm) var(--shadow-light);
+
+  --font-sans: var(--font-sans-family);
+  --font-mono: var(--font-mono-family);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
