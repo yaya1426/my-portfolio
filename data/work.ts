@@ -23,6 +23,14 @@ export function getWorkBySlug(slug: string): Work | undefined {
   return allWork.find((w) => w.slug === slug);
 }
 
+export function getAdjacentWork(slug: string): { prev?: Work; next?: Work } {
+  const work = getWorkBySlug(slug);
+  if (!work) return {};
+  const sameType = getAllWork(work.type);
+  const index = sameType.indexOf(work);
+  return { prev: sameType[index - 1], next: sameType[index + 1] };
+}
+
 export function getFeaturedWork(): Work[] {
   return allWork.filter((w) => w.featured);
 }
