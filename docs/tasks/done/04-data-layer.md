@@ -6,15 +6,15 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟣 Implemented |
+| **Status** | 🟢 Done |
 | **Implemented** | ✅ Yes |
 | **Code Review** | ✅ Approved |
-| **Merged** | ❌ No |
+| **Merged** | ✅ Yes |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
 | **Reviewed On** | 2026-12-24 |
-| **Merged On** | — |
+| **Merged On** | 2026-12-24 |
 | **Branch** | `task/04-data-layer` |
 
 ### Status History
@@ -25,6 +25,7 @@
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ Types والبيانات والـ Helpers جاهزة، والـ Lint والـ Build عدّوا |
 | 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
+| 2026-12-24 | 🟢 Done | اتعملها Merge على main واتنقلت لـ done/ |
 
 ## What is the problem?
 
