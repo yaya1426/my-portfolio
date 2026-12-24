@@ -82,8 +82,11 @@ my-portifolio/
 │   ├── types.ts              # الـ TypeScript Types لكل البيانات
 │   └── images/               # صور المشاريع والصورة الشخصية
 ├── public/                   # Favicon وأي Static Files
-└── docs/
-    └── portfolio.md          # الملف ده
+├── docs/
+│   ├── portfolio.md          # الملف ده
+│   ├── nextjs-best-practices.md  # مرجع الـ Code Review
+│   └── tasks/{todo,done}/    # ملفات الـ Tasks
+└── .cursor/skills/           # Skills الـ Task Workflow
 ```
 
 **قرارات:**
@@ -206,11 +209,11 @@ type Contact = {
 
 ### Phase 0: Setup
 
-- [ ] عمل المشروع بـ `npx create-next-app@latest .` (TypeScript، ESLint، Tailwind، App Router، من غير `src/`، Alias `@/*`)
-- [ ] تأكيد إن المشروع بيشتغل (`npm run dev`)
-- [ ] Git Init + أول Commit
-- [ ] تنضيف الـ Boilerplate الافتراضي
-- [ ] عمل الـ Folders: `components/` و `data/`
+- [x] عمل المشروع بـ `npx create-next-app@latest .` (TypeScript، ESLint، Tailwind، App Router، من غير `src/`، Alias `@/*`)
+- [x] تأكيد إن المشروع بيشتغل (`npm run dev`)
+- [x] Git Init + أول Commit
+- [x] تنضيف الـ Boilerplate الافتراضي
+- [x] عمل الـ Folders: `components/` و `data/`
 
 ### Phase 1: Design System
 
@@ -309,7 +312,28 @@ docs/tasks/
 2. **What is the problem?** إحنا بنعمل إيه
 3. **Why is it a problem?** ليه محتاجين نعملها
 4. **How should it be achieved?** الخطوات + Definition of Done
-5. **Open questions / Notes**
+5. **Implementation Notes:** بتتضاف وقت التنفيذ
+6. **Code Review:** بيتضاف وقت المراجعة
+7. **Open questions / Notes**
+
+القالب موجود في `.cursor/skills/plan-new-task/template.md`.
+
+### الـ Workflow (Skills)
+
+كل Task بتعدي على 4 Skills بالترتيب، وكلهم في `.cursor/skills/`:
+
+| الخطوة | الـ Skill | بتعمل إيه | الحالة بعدها |
+| --- | --- | --- | --- |
+| 1 | `plan-new-task` | تكتب Task جديدة في `todo/` بالـ Index اللي عليه الدور | 🟡 To Do |
+| 2 | `implement-task` | تجاوب كل الـ Open Questions مع اليوزر الأول، وبعدين تنفذ على Branch | 🔵 In Progress ← 🟣 Implemented |
+| 3 | `code-review-task` | تراجع الشغل على `docs/nextjs-best-practices.md` والـ Structure، وتتأكد إن الـ Lint والـ Build عدّوا | 🟣 Implemented (Approved) أو 🔵 In Progress (Changes Requested) |
+| 4 | `finalize-task` | تعمل Cleanup و Merge على `main`، وتنقل الملف لـ `done/` | 🟢 Done |
+
+### الـ Branching
+
+- كل Task ليها Branch: `task/NN-short-name`، بيتعمل من `main` في `implement-task`.
+- الـ Merge على `main` بـ `--no-ff` في `finalize-task`، وبعدها الـ Branch بيتمسح.
+- Task 01 اتعملت على `main` مباشرة قبل ما النظام ده يتعمل.
 
 ### الحالات
 
@@ -317,11 +341,12 @@ docs/tasks/
 | --- | --- | --- |
 | 🟡 To Do | اتكتبت ولسه مبدأناش | `todo/` |
 | 🔵 In Progress | شغالين عليها | `todo/` |
-| 🟣 Implemented | اتعملها Implement ومستنية تجربة أو Merge | `todo/` |
+| 🟣 Implemented | اتعملها Implement ومستنية Code Review أو Merge | `todo/` |
 | 🟢 Done | اتعملها Merge ونهائية | `done/` |
 
 ### القواعد
 
 - كل تغيير في الحالة يتحدث في جدول الـ Status، ويتضاف له سطر في الـ Status History بالتاريخ (`YYYY-MM-DD`).
-- التاسك متتنقلش لـ `done/` غير لما تبقى Implemented و Merged الاتنين.
+- التاسك متتنقلش لـ `done/` غير لما تبقى Implemented و Reviewed و Merged.
+- ممنوع نبدأ Implementation وفيه Open Question مالهاش إجابة.
 - لو اتغير حاجة في الـ How وقت التنفيذ، تتكتب في الملف نفسه عشان يفضل مطابق للي اتعمل فعلاً.
