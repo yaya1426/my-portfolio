@@ -20,21 +20,21 @@ Step 4 of 4 in the task workflow. Input: a task file in `docs/tasks/todo/`. If t
 
 ### 1. Check preconditions
 
-Stop and tell the user if any of these fail:
+Stop and tell the user if any of these fail. There are no exceptions:
 - Status is 🟣 Implemented.
-- Code Review is ✅ Approved. If the task was never reviewed or the review requested changes, suggest `code-review-task` first, and continue only if the user explicitly says to skip it.
+- Code Review is ✅ Approved. If the task was never reviewed or the review requested changes, stop and suggest `code-review-task`.
 - `git status` is clean, and the task branch exists.
 
 ### 2. Final verification on the branch
 
 ```bash
 git switch task/NN-short-name
-git merge main          # bring in anything new on main; resolve conflicts, ask if unclear
+git merge main          # bring in anything new on main; stop if a conflict isn't trivially clear
 npm run lint
 npm run build
 ```
 
-If anything fails, stop and report. Don't merge broken code.
+Both `npm run lint` and `npm run build` must pass. If either fails, stop and report. Don't fix it here, and don't merge.
 
 ### 3. Update the task file and move it to done/
 
@@ -64,7 +64,7 @@ git log --oneline -5
 git status
 ```
 
-If a remote exists, ask before pushing. Never force-push.
+Never push. Leave pushing to the user.
 
 ### 5. Report
 

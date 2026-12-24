@@ -1,6 +1,6 @@
 ---
 name: code-review-task
-description: Reviews an implemented portfolio task against docs/nextjs-best-practices.md, the official Next.js docs in node_modules/next/dist/docs, and the folder structure in docs/portfolio.md. Verifies lint, build, and runtime, records findings in the task file, and updates its review status. Step 3 of the task workflow. Use when the user asks to review or code-review a task.
+description: Reviews an implemented portfolio task against docs/nextjs-best-practices.md, the official Next.js docs in node_modules/next/dist/docs, and the folder structure in docs/portfolio.md. Verifies lint, build, and runtime, records findings in the task file, fixes blocking findings and re-reviews (up to 3 fix rounds), and updates its review status. Step 3 of the task workflow. Use when the user asks to review or code-review a task.
 disable-model-invocation: true
 ---
 
@@ -14,6 +14,7 @@ Step 3 of 4 in the task workflow. Input: a task file in `docs/tasks/todo/` with 
 - [ ] 1. Collect the diff
 - [ ] 2. Run automated checks
 - [ ] 3. Review against the checklist
+- [ ] 3b. Fix blocking findings and re-review (max 3 rounds)
 - [ ] 4. Record the result in the task file
 - [ ] 5. Report
 ```
@@ -59,6 +60,15 @@ Classify each finding:
 - 🟡 **Suggestion**: should improve but doesn't block.
 - 🟢 **Nit**: optional polish.
 
+### 3b. Fix and re-review (max 3 rounds)
+
+If the review has any 🔴 finding, or a check in step 2 failed:
+1. Fix every 🔴 finding on the task branch. Leave 🟡 and 🟢 for the report.
+2. Commit the fixes (`fix: address review round N for task NN`).
+3. Run step 2 again (lint, build, dev), then review the new diff with step 3 again.
+
+Stop after 3 fix rounds. If 🔴 findings or failing checks remain after the third round, the result is ❌ Changes Requested.
+
 ### 4. Record the result
 
 Add or replace a `## Code Review` section in the task file (above **Open questions / Notes**):
@@ -67,6 +77,7 @@ Add or replace a `## Code Review` section in the task file (above **Open questio
 ## Code Review
 
 **Date:** YYYY-MM-DD — **Result:** ✅ Approved | ❌ Changes Requested
+**Fix rounds:** N
 
 ### Checks
 - `npm run lint`: ✅/❌
@@ -87,6 +98,6 @@ Commit (`docs: code review for task NN`).
 
 ### 5. Report
 
-Lead with the result. List the 🔴 findings first, each with file, problem, and fix. Ask whether to fix the blocking findings now. If the user says yes, fix them on the same branch, set the status back to 🟣 Implemented, and run this review again. If the result is Approved, say the next step is `finalize-task`.
+Lead with the result and the number of fix rounds. List what each round fixed. If the result is ❌ Changes Requested, list the remaining 🔴 findings, each with file, problem, and attempted fix, and stop. Don't continue to `finalize-task`. If the result is Approved, list the 🟡 and 🟢 findings and say the next step is `finalize-task`.
 
-Do not fix anything during the review itself without the user's go-ahead.
+Intermediate rounds don't change the task status. Only the final result does.

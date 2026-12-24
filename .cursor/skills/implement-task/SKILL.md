@@ -1,30 +1,33 @@
 ---
 name: implement-task
-description: Implements a planned portfolio task from docs/tasks/todo/. Resolves every open question with the user first, works on a task branch, follows the folder structure in docs/portfolio.md, and updates the task's status (In Progress → Implemented). Step 2 of the task workflow. Use when the user asks to start, implement, or build a task.
+description: Implements a planned portfolio task from docs/tasks/todo/. Stops if a lower-numbered task is still open or any open question is unanswered, works on a task branch, follows the folder structure in docs/portfolio.md, and updates the task's status (In Progress → Implemented). Step 2 of the task workflow. Use when the user asks to start, implement, or build a task.
 disable-model-invocation: true
 ---
 
 # Implement Task
 
-Step 2 of 4 in the task workflow. Input: a task file in `docs/tasks/todo/`. If the user didn't name one and more than one is open, ask which one.
+Step 2 of 4 in the task workflow. Input: a task file in `docs/tasks/todo/`. If the user didn't name one, use the lowest-numbered task there.
 
 ## Workflow
 
 ```
-- [ ] 1. Resolve open questions (blocking)
+- [ ] 1. Check preconditions (blocking)
 - [ ] 2. Start: branch + status 🔵 In Progress
 - [ ] 3. Implement
 - [ ] 4. Verify the Definition of Done
 - [ ] 5. Finish: status 🟣 Implemented + commit
 ```
 
-### 1. Resolve open questions (blocking)
+### 1. Check preconditions (blocking)
 
 Read the whole task file, `docs/portfolio.md`, and `docs/nextjs-best-practices.md`.
 
-- For every item under **Open questions / Notes** that is still a question, ask the user. Use your agent's structured question tool if it has one (e.g. AskQuestion in Cursor, AskUserQuestion in Claude Code); otherwise ask in chat. List the options with the recommendation first, and group the questions into one form or message.
-- **Do not write any code until every question has an answer.** Never pick an answer on the user's behalf.
-- Write each answer back into the task file. Turn the question into a decision (`**Decision:** …`), and update the **How** steps if the answer changes them.
+Stop and tell the user, without changing anything, if either of these is true:
+- A task with a lower number (`NN`) is still in `docs/tasks/todo/`. Name it. Tasks run in order.
+- Any item under **Open questions / Notes** is still a question with no `**Decision:** …`. List each unanswered question with its options, recommendation first.
+
+Never pick an answer on the user's behalf, and write no code until every question has an answer. Once the user answers, write each answer back into the task file: turn the question into a decision (`**Decision:** …`), and update the **How** steps if the answer changes them.
+
 - If a decision changes a project-wide decision (stack, structure, design), also update `docs/portfolio.md`, including its "قرارات لسه مفتوحة" list.
 
 ### 2. Start
