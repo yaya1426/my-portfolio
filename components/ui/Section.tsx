@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import { useId, type ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
 
 type SectionProps = Omit<ComponentPropsWithoutRef<"section">, "title"> & {
@@ -6,7 +6,8 @@ type SectionProps = Omit<ComponentPropsWithoutRef<"section">, "title"> & {
 };
 
 export function Section({ title, id, className, children, ...props }: SectionProps) {
-  const headingId = title && id ? `${id}-title` : undefined;
+  const fallbackId = useId();
+  const headingId = title ? `${id ?? fallbackId}-title` : undefined;
 
   return (
     <section
