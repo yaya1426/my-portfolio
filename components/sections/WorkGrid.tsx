@@ -39,14 +39,14 @@ export function WorkGrid({ items }: { items: Work[] }) {
                 pressed ? "text-accent shadow-inset" : "text-text shadow-raised hover:shadow-raised-sm",
               )}
             >
-              {label} ({countOf(value)})
+              {`${label} (${countOf(value)})`}
             </button>
           );
         })}
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {activeLabel}: showing {visible.length} of {items.length}
+        {`${activeLabel}: showing ${visible.length} of ${items.length}`}
       </p>
 
       <ul className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
