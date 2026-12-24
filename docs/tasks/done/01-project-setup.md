@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟣 Implemented |
+| **Status** | 🟢 Done |
 | **Implemented** | ✅ Yes |
-| **Merged** | ❌ No |
+| **Merged** | ✅ Yes (اتعملت مباشرة على `main`) |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Merged On** | — |
+| **Merged On** | 2026-12-24 |
 | **Branch** | `main` |
 
 ### Status History
@@ -23,6 +23,7 @@
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🔵 In Progress | كل الخطوات خلصت ما عدا أول Commit: مستني Git Identity |
 | 2026-12-24 | 🟣 Implemented | اتعمل الـ Commit (`2cfdc28`)، ومستنية تجربتك والموافقة عشان تتنقل لـ `done/` |
+| 2026-12-24 | 🟢 Done | اتجربت واتوافق عليها، واتنقلت لـ `done/` |
 
 ## What is the problem?
 
