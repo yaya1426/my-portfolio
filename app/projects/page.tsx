@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProjectCard } from "@/components/sections/ProjectCard";
 import { WorkGrid } from "@/components/sections/WorkGrid";
 import { Section } from "@/components/ui/Section";
 import { profile } from "@/data/profile";
@@ -18,7 +19,13 @@ export default function ProjectsPage() {
         Companies I&apos;ve worked at, systems I&apos;ve helped teams with as a consultant, and
         projects I&apos;ve built.
       </p>
-      <WorkGrid items={getAllWork()} />
+      <WorkGrid
+        items={getAllWork().map((work) => ({
+          slug: work.slug,
+          type: work.type,
+          card: <ProjectCard work={work} headingLevel="h2" />,
+        }))}
+      />
     </Section>
   );
 }

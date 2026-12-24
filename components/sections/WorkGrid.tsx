@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import type { Work, WorkType } from "@/data/types";
+import { useState, type ReactNode } from "react";
+import type { WorkType } from "@/data/types";
 import { cn } from "@/lib/cn";
-import { ProjectCard } from "./ProjectCard";
 
 type Filter = "all" | WorkType;
+
+export type WorkGridItem = {
+  slug: string;
+  type: WorkType;
+  card: ReactNode;
+};
 
 const filters: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
@@ -14,12 +19,12 @@ const filters: { value: Filter; label: string }[] = [
   { value: "project", label: "Projects" },
 ];
 
-export function WorkGrid({ items }: { items: Work[] }) {
+export function WorkGrid({ items }: { items: WorkGridItem[] }) {
   const [active, setActive] = useState<Filter>("all");
 
   const countOf = (value: Filter) =>
-    value === "all" ? items.length : items.filter((w) => w.type === value).length;
-  const visible = active === "all" ? items : items.filter((w) => w.type === active);
+    value === "all" ? items.length : items.filter((item) => item.type === value).length;
+  const visible = active === "all" ? items : items.filter((item) => item.type === active);
   const activeLabel = filters.find((f) => f.value === active)?.label;
 
   return (
@@ -50,10 +55,8 @@ export function WorkGrid({ items }: { items: Work[] }) {
       </p>
 
       <ul className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {visible.map((work) => (
-          <li key={work.slug}>
-            <ProjectCard work={work} headingLevel="h2" />
-          </li>
+        {visible.map((item) => (
+          <li key={item.slug}>{item.card}</li>
         ))}
       </ul>
     </>
