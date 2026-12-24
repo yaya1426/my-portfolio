@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/08-project-details` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | الـ 13 صفحة + OG Images + `proxy.ts` للـ 404 |
 
 ## What is the problem?
 
@@ -130,21 +131,42 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
 ### 7. التحقق (Definition of Done)
 
-- [ ] الـ 13 Slug كلهم بيرجعوا 200، وكل صفحة بتعرض البيانات الصح من `data/`
-- [ ] `/projects/missing` بترجع 404 وبتعرض `not-found.tsx`
-- [ ] العناصر اللي مفيهاش `techStack` أو `images` أو `links` بتتعرض من غير Sections فاضية
-- [ ] الـ Prev / Next شغالين جوه نفس الـ `type` بس، وأول وآخر عنصر في كل `type` مفيهمش Link فاضي
-- [ ] الـ `<title>` و `og:title` و `og:description` و `og:image` صح لكل صفحة (View Source)
-- [ ] `/projects/tabby/opengraph-image` بيرجع صورة 1200×630 شكلها سليم
-- [ ] الـ Links الخارجية بتفتح في Tab جديدة
-- [ ] الـ Navbar معلّم على Work في صفحات التفاصيل
-- [ ] `h1` واحد في كل صفحة
-- [ ] مفيش Client Components جديدة
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors، و `/projects/[slug]` بتطلع `●` (SSG) أو `◐` بالـ 13 Path
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console
+- [x] الـ 13 Slug كلهم بيرجعوا 200، وكل صفحة بتعرض البيانات الصح من `data/`
+- [x] `/projects/missing` بترجع 404 وبتعرض `not-found.tsx` (في الـ Dev والـ Production، بفضل `proxy.ts`)
+- [x] العناصر اللي مفيهاش `techStack` أو `images` أو `links` بتتعرض من غير Sections فاضية
+- [x] الـ Prev / Next شغالين جوه نفس الـ `type` بس، وأول وآخر عنصر في كل `type` مفيهمش Link فاضي
+- [x] الـ `<title>` و `og:title` و `og:description` و `og:image` صح لكل صفحة (View Source)
+- [x] `/projects/tabby/opengraph-image` بيرجع صورة 1200×630 شكلها سليم
+- [x] الـ Links الخارجية بتفتح في Tab جديدة
+- [x] الـ Navbar معلّم على Work في صفحات التفاصيل
+- [x] `h1` واحد في كل صفحة
+- [x] مفيش Client Components جديدة
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors، و `/projects/[slug]` بتطلع `○` بالـ 13 Path و `◐` للـ Shell
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (الـ Hydration Warning الوحيد كان من `data-cursor-ref` بتاع أداة الـ Browser، ومبيظهرش في Load نضيف)
+
+## Implementation Notes
+
+- اتعمل على Next.js 16.5.3 (Turbopack) و React 19.3.1. 4 Commits على `task/08-project-details`.
+- `app/projects/[slug]/page.tsx`: `generateStaticParams` و `generateMetadata` زي الـ How. الفرق:
+  - الـ `og:title` بقى `` `${work.title} — ${profile.name}` `` ومعاه `siteName` و `locale`، عشان الـ Preview على LinkedIn يبين الاسم.
+  - الـ `params` بيتقرا جوه `WorkContent` تحت `<Suspense>`، مش في الـ Page. الـ Dev Overlay كان طالع Insight إن قراية الـ URL برا Suspense بتربط الـ Shell بـ URL واحد (`messages/instant-shell-url-data.md`). دلوقتي الـ 13 صفحة بيشتركوا في Shell واحد (`WorkDetailsFrame` فيه الـ Back Link + `WorkDetailsSkeleton`)، وكل Slug لسه Prerendered كامل (`○`).
+- `components/sections/WorkDetails.tsx`: `WorkDetails` و `WorkDetailsFrame` و `WorkDetailsSkeleton`، كلهم Server Components. الـ Links الخارجية `<a>` بـ `neuButtonClasses()` (قرار Task 06) بدل `NeuButton`، ومعاها `ExternalIcon` و "(opens in a new tab)" للـ Screen Readers.
+- `data/work.ts`: `getAdjacentWork(slug)` زي الـ How.
+- `lib/work-type.ts` (جديد): `workTypeLabels`، اتنقل من `ProjectCard` عشان `WorkDetails` و الـ OG Image بيستخدموه كمان.
+- `components/ui/SocialIcon.tsx`: `ArrowLeftIcon` و `ArrowRightIcon` و `ExternalIcon`.
+- `app/projects/[slug]/opengraph-image.tsx`: الفرق عن الـ How:
+  - ليه `generateStaticParams` خاص بيه، لأن الـ Image Route مبياخدش بتاع الصفحة.
+  - الخطوط بتتقرا من `readFont` في `lib/og.ts` عليه `"use cache"` و `cacheLife("max")`، لأن الـ `readFile` الـ Async كان بيخلي الـ Route `ƒ` Dynamic. دلوقتي الـ 13 صورة `●`.
+  - حجم الـ Title بيصغر من 88 لـ 72 لو العنوان أطول من 20 حرف، عشان "The Brief (previously Creatopy)" مكانش بيكفي.
+- `lib/og.ts` (جديد): `ogColors` و `ogSize` و `loadOgFonts()`، جاهزين لـ Task 10.
+- `assets/fonts/` (جديد): `Manrope-Bold.ttf` و `Manrope-ExtraBold.ttf` (Static TTF من Google Fonts، لأن `ImageResponse` مبيقراش woff2 أو Variable Fonts) و `OFL.txt`.
+- `proxy.ts` (جديد، مش في الـ How): مع Cache Components، `notFound()` في الصفحة كانت بترجع **200 + `noindex`** في الـ Production (`next start`)، لأن الـ Shell بيبدأ الـ Stream قبل الـ Check (`app/api-reference/file-conventions/loading.md` → Status codes). الـ Proxy بيشيك على `/projects/:slug` بـ `getWorkBySlug` ولو مش موجود بيعمل Rewrite لـ `/404`، فبيرجع 404 حقيقي ومعاه `not-found.tsx`. اتأكدنا إن الـ Client Navigation (Card ← Details ← Next) شغالة من غير Full Reload.
+- `docs/portfolio.md`: section 4 (الـ Tree + 3 قرارات جديدة) و Phase 6.
 
 ## Open questions / Notes
+
+- **الـ 404 للـ Slugs المش موجودة في الـ Production:** **Decision:** `proxy.ts` بيرجع 404 حقيقي (اتسأل أثناء التنفيذ).
 
 - **الـ Prev / Next:** **Decision:** نفس الـ `type` بس.
 - **خط الـ OG Image:** **Decision:** Manrope، بملف `.ttf` في `assets/fonts/` (Folder جديد يتكتب في section 4).

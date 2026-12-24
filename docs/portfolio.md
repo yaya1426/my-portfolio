@@ -67,7 +67,9 @@ my-portifolio/
 │   ├── fonts.ts              # الخطوط (next/font): Manrope + JetBrains Mono
 │   ├── projects/
 │   │   ├── page.tsx          # كل المشاريع
-│   │   └── [slug]/page.tsx   # تفاصيل مشروع / Experience
+│   │   └── [slug]/
+│   │       ├── page.tsx      # تفاصيل مشروع / Experience
+│   │       └── opengraph-image.tsx  # OG Image لكل Slug
 │   ├── contact/
 │   │   ├── page.tsx
 │   │   └── actions.ts        # Server Action بتاع الفورم
@@ -77,18 +79,22 @@ my-portifolio/
 ├── components/               # كل الـ Components (Server و Client)
 │   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge, SocialIcon (+ Menu/Close)...
 │   ├── layout/               # Navbar, NavLink, MobileMenu, Footer, ThemeToggle, theme-script.ts
-│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, WorkGrid, Reveal
+│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, WorkGrid, WorkDetails, Reveal
 ├── lib/                      # Helpers عامة مش Components
 │   ├── cn.ts                 # دمج الـ className
 │   ├── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
-│   └── site.ts               # siteConfig: الاسم، الـ URL، الـ Nav
+│   ├── og.ts                 # ألوان ومقاس وخطوط الـ OG Images
+│   ├── site.ts               # siteConfig: الاسم، الـ URL، الـ Nav
+│   └── work-type.ts          # أسماء الـ WorkType للعرض
+├── assets/fonts/             # Manrope TTF + OFL.txt (للـ ImageResponse بس)
+├── proxy.ts                  # 404 حقيقي للـ Slugs المش موجودة
 ├── data/                     # مصدر كل البيانات (Single Source of Truth)
 │   ├── profile.ts            # الاسم، الـ Title، الـ Bio، الصورة، الـ Stats
 │   ├── skills.ts
 │   ├── experience.ts
 │   ├── consultations.ts
 │   ├── projects.ts
-│   ├── work.ts               # getAllWork / getWorkBySlug / getFeaturedWork
+│   ├── work.ts               # getAllWork / getWorkBySlug / getAdjacentWork / getFeaturedWork
 │   ├── contact.ts            # الـ Social Links (مفيش إيميل ولا تليفون)
 │   ├── types.ts              # الـ TypeScript Types لكل البيانات
 │   └── images/               # صور المشاريع والصورة الشخصية
@@ -114,6 +120,9 @@ my-portifolio/
 - الإعدادات العامة للموقع (الاسم، الـ URL، الـ Nav) في `lib/site.ts`، و `app/layout.tsx` هو اللي بيبعتها لـ `Navbar` و `Footer` كـ Props.
 - الـ Links الخارجية اللي شكلها Button بتستخدم `<a>` مع `neuButtonClasses()` من `NeuButton.tsx`، بدل `NeuButton href` (اللي بيستخدم `next/link`).
 - الـ Client Component اللي بيفلتر أو بيرتب Cards (زي `WorkGrid`) مبياخدش البيانات الكاملة. الـ Page بترندر الـ Cards على السيرفر وبتبعتها كـ `ReactNode` مع الحقول اللي الفلتر محتاجها بس (`{ slug, type, card }`).
+- الـ Dynamic Pages بتقرا `params` جوه `<Suspense>` (مش في الـ Page نفسها)، عشان كل الـ Slugs يشتركوا في Shell واحد بيتعمله Prefetch.
+- مع Cache Components، `notFound()` جوه صفحة بترجع 200 + `noindex` في الـ Production، لأن الـ Shell بيبدأ الـ Stream. عشان كده `proxy.ts` بيشيك على الـ Slug الأول ويرجع 404 حقيقي (Task 08). أي Dynamic Route جديد لازم يتضاف له.
+- الـ Image Routes (`opengraph-image`) اللي بتقرا ملفات بتقراها من Helper عليه `"use cache"`، عشان تفضل Prerendered.
 - الـ Primitives بتستخدم Logical Properties (`ps-*` / `pe-*` / `ms-*` / `me-*`) بدل `pl-*` / `pr-*`، عشان لو ضفنا عربي بعدين يبقى الـ RTL سهل.
 
 ---
@@ -319,12 +328,12 @@ type Contact = {
 
 ### Phase 6: Project Details (`/projects/[slug]`)
 
-- [ ] `generateStaticParams` لكل الـ Slugs
-- [ ] `generateMetadata` لكل مشروع
-- [ ] Layout الصفحة: Header، الـ Role والـ Period، الوصف، الـ Highlights، الـ Tech Stack، الصور، الـ Links
-- [ ] Navigation للعنصر اللي قبله واللي بعده من نفس الـ `type`
-- [ ] `notFound()` لو الـ Slug مش موجود
-- [ ] `opengraph-image.tsx` لكل مشروع
+- [x] `generateStaticParams` لكل الـ Slugs
+- [x] `generateMetadata` لكل مشروع
+- [x] Layout الصفحة: Header، الـ Role والـ Period، الوصف، الـ Highlights، الـ Tech Stack، الصور، الـ Links
+- [x] Navigation للعنصر اللي قبله واللي بعده من نفس الـ `type`
+- [x] `notFound()` لو الـ Slug مش موجود (+ `proxy.ts` للـ 404 الحقيقي)
+- [x] `opengraph-image.tsx` لكل مشروع
 
 ### Phase 7: Contact Page (`/contact`)
 
