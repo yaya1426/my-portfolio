@@ -6,14 +6,14 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
+| **Status** | 🟣 Implemented |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Changes Requested |
+| **Code Review** | ✅ Approved |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Reviewed On** | — |
+| **Reviewed On** | 2026-12-24 |
 | **Merged On** | — |
 | **Branch** | `task/02-design-system` |
 
@@ -25,6 +25,8 @@
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ Tokens والخطوط والـ Theme والـ Primitives خلصوا؛ الـ Lint والـ Build عدّوا؛ تجربة الـ Focus بالـ `Tab` لسه يدوي |
 | 2026-12-24 | 🔵 In Progress | Code Review ❌: 1 blocking finding |
+| 2026-12-24 | 🟣 Implemented | اتصلح الـ 🔴 (`resolveTheme` + `try/catch`) |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
 
 ## What is the problem?
 
@@ -274,7 +276,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 ## Code Review
 
-**Date:** 2026-12-24 — **Result:** ❌ Changes Requested
+**Date:** 2026-12-24 — **Result:** ✅ Approved (Re-review بعد إصلاح الـ 🔴)
+
+**الـ Review الأولى (❌ Changes Requested):** كان فيه 🔴 واحد، وهو إن `resolveTheme()` من غير `try/catch`. اتصلح في `fix: fall back to system theme when localStorage is unavailable`: القراية من `localStorage` بقت جوه `try/catch`، ولو فشلت بيرجع لـ `prefers-color-scheme`. اتجرب بـ Node: لما الـ Storage بيعمل Throw بيرجع `dark` (الـ System)، ولما فيه `light` متخزن بيرجعه. الـ Lint والـ Build عدّوا تاني.
 
 ### Checks
 - `npm run lint`: ✅
@@ -283,7 +287,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 - Focus: ✅ اتجرب بـ `Emulation.setFocusEmulationEnabled`. كل الـ 8 Interactive Elements بيطلعوا `:focus-visible` بـ `2px solid` بلون الـ Accent (`#b93f0b` في الـ Light و `#f97316` في الـ Dark).
 
 ### Findings
-- 🔴 `components/layout/theme-script.ts:5-9` و `components/layout/ThemeToggle.tsx:9-11`: `resolveTheme()` بيقرا `localStorage` من غير `try/catch`، وبيتنده جوه `useLayoutEffect`. لو الـ Storage مقفول (زي Chrome مع "Block all site data" أو Safari في بعض أوضاع الـ Privacy)، مجرد الوصول لـ `localStorage` بيعمل Throw لـ `SecurityError`، والـ Error جوه Layout Effect بيوصل لأقرب Error Boundary ويوقع الصفحة كلها. الـ Inline Script والـ `toggle()` محميين بـ `try/catch`، بس ده لأ. **الحل:** `resolveTheme()` يلف القراية بـ `try/catch` ويرجع لـ `prefers-color-scheme` لو حصل Error. (ref: `app/guides/preventing-flash-before-hydration.md`: "The `try/catch` handles cases where `localStorage` is unavailable.")
+- ✅ ~~🔴~~ (اتصلح) `components/layout/theme-script.ts:5-9` و `components/layout/ThemeToggle.tsx:9-11`: `resolveTheme()` بيقرا `localStorage` من غير `try/catch`، وبيتنده جوه `useLayoutEffect`. لو الـ Storage مقفول (زي Chrome مع "Block all site data" أو Safari في بعض أوضاع الـ Privacy)، مجرد الوصول لـ `localStorage` بيعمل Throw لـ `SecurityError`، والـ Error جوه Layout Effect بيوصل لأقرب Error Boundary ويوقع الصفحة كلها. الـ Inline Script والـ `toggle()` محميين بـ `try/catch`، بس ده لأ. **الحل:** `resolveTheme()` يلف القراية بـ `try/catch` ويرجع لـ `prefers-color-scheme` لو حصل Error. (ref: `app/guides/preventing-flash-before-hydration.md`: "The `try/catch` handles cases where `localStorage` is unavailable.")
 - 🟡 `components/ui/NeuButton.tsx:24`: الـ `disabled:*` Styles بتشتغل على `<button>` بس، ومالهاش تأثير على نسخة الـ `Link`. محدش بيستخدم Link Disabled دلوقتي، بس لو احتجناه بعدين يبقى Prop صريح (`aria-disabled` + Styles) بدل ما نعتمد على `disabled:`.
 - 🟡 `components/layout/theme-script.ts`: الملف ده Logic مش Component، بس هو في `components/layout/`. مقبول لأنه خاص بالـ `ThemeToggle` والـ Layout بس، ومكتوب في الـ Folder Tree في `docs/portfolio.md`. لو اتضاف Theme Logic تاني ممكن يتنقل لـ `lib/theme.ts`.
 - 🟢 `components/ui/NeuButton.tsx:23`: `hover:shadow-raised-sm` بيفضل لازق بعد الـ Tap على الموبايل. ممكن نخليه `[@media(hover:hover)]:hover:…` في Phase 8 (Polish).
