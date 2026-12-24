@@ -28,13 +28,9 @@ function DetailSection({ id, title, children }: { id: string; title: string; chi
   );
 }
 
-export function WorkDetails({ work, prev, next }: WorkDetailsProps) {
-  const meta = [work.role, work.client && `Client: ${work.client}`, formatPeriod(work.period)].filter(
-    Boolean,
-  );
-
+export function WorkDetailsFrame({ children }: { children: ReactNode }) {
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 py-16">
+    <div className="mx-auto w-full max-w-3xl px-6 py-16">
       <Link
         href="/projects"
         className={`inline-flex items-center gap-2 rounded-neu font-semibold text-muted hover:text-accent ${focusRing}`}
@@ -42,7 +38,30 @@ export function WorkDetails({ work, prev, next }: WorkDetailsProps) {
         <ArrowLeftIcon className="size-4" />
         All work
       </Link>
+      {children}
+    </div>
+  );
+}
 
+export function WorkDetailsSkeleton() {
+  const block = "rounded-neu bg-surface shadow-inset-sm animate-pulse";
+  return (
+    <div aria-hidden="true" className="mt-10">
+      <div className={`h-8 w-28 ${block}`} />
+      <div className={`mt-4 h-12 w-2/3 ${block}`} />
+      <div className={`mt-4 h-6 w-1/2 ${block}`} />
+      <div className={`mt-8 h-20 w-full ${block}`} />
+    </div>
+  );
+}
+
+export function WorkDetails({ work, prev, next }: WorkDetailsProps) {
+  const meta = [work.role, work.client && `Client: ${work.client}`, formatPeriod(work.period)].filter(
+    Boolean,
+  );
+
+  return (
+    <article>
       <header className="mt-10">
         <Badge>{workTypeLabels[work.type]}</Badge>
         <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">{work.title}</h1>
