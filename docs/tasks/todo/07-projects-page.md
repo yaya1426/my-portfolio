@@ -8,12 +8,12 @@
 | --- | --- |
 | **Status** | 🟣 Implemented |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Not Reviewed |
+| **Code Review** | ✅ Approved |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Reviewed On** | — |
+| **Reviewed On** | 2026-12-24 |
 | **Merged On** | — |
 | **Branch** | `task/07-projects-page` |
 
@@ -24,6 +24,7 @@
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | صفحة `/projects` (Work) بـ `WorkGrid` و Filter بالـ `type` |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
 
 ## What is the problem?
 
@@ -108,7 +109,7 @@ Client Component بـ `useState` بس (الـ URL مبيتغيرش):
 ## Implementation Notes
 
 - **اللي اتعمل:** صفحة `/projects` على Next.js 16.5.3، بعنوان "Work" (`h1`)، و Intro سطر واحد، و `WorkGrid` بيعرض الـ 13 عنصر بترتيب `getAllWork()`. الـ Metadata: `title: "Work"` (بيطلع `Work — Yahya ElAraby` من الـ Template)، و `description` مبني من `profile.name`، و `alternates.canonical: "/projects"`.
-- **`WorkGrid`:** Client Component بـ `useState`. 4 Buttons جوه `role="group"` و `aria-label="Filter by type"`، وكل واحد عليه `aria-pressed`. العدد بيتحسب من الـ `items`. الـ Active بـ `shadow-inset` + `text-accent`. فيه `<p aria-live="polite" className="sr-only">` بيقول مثلاً "Consultations: showing 4 of 13". الـ Grid: عمود على الموبايل، 2 على `md`، 3 على `lg`. الـ Cards بـ `ProjectCard headingLevel="h2"` عشان تبقى تحت الـ `h1` مباشرة.
+- **`WorkGrid`:** Client Component بـ `useState`. 4 Buttons جوه `role="group"` و `aria-label="Filter by type"`، وكل واحد عليه `aria-pressed`. العدد بيتحسب من الـ `items`. الـ Active بـ `shadow-inset` + `text-accent`. فيه `<p aria-live="polite" className="sr-only">` بيقول مثلاً "Consultations: showing 4 of 13". الـ Grid: عمود على الموبايل، 2 على `md`، 3 على `lg`. الـ Cards بـ `ProjectCard headingLevel="h2"` عشان تبقى تحت الـ `h1` مباشرة. (بعد الـ Code Review: الـ Page بترندر الـ Cards على السيرفر وبتبعت `{ slug, type, card }` لـ `WorkGrid`، فـ `ProjectCard` بيفضل Server Component.)
 - **انحرافات عن الـ How:**
   - الـ Tabs مش مبنية على `NeuButton`، لأن `NeuButton` فيه `shadow-raised` ثابت و `cn()` مبيشيلش الـ Classes المتعارضة، فالـ `shadow-inset` بتاع الـ Active مكانش هيشتغل. الـ Classes مكتوبة في `WorkGrid` بنفس أسلوب `NavLink`.
   - رسالة قارئ الشاشة بقت "<Filter>: showing N of 13" بدل "Showing 4 consultations"، عشان متحتاجش Singular/Plural لكل نوع.
@@ -120,6 +121,21 @@ Client Component بـ `useState` بس (الـ URL مبيتغيرش):
   - الـ Screenshots في الـ Theme الاتنين سليمة. الـ Dev Overlay مفيهوش Issues، والـ Terminal كله 200.
   - **الـ Keyboard:** الـ Filters عناصر `<button type="button">` Native وبتاخد Focus (`tabIndex` 0)، فـ `Enter` و `Space` بيشتغلوا من الـ Browser نفسه. الـ Browser Tool بيبعت Key Events Untrusted، فالضغط الفعلي اتجرب بالـ `click()` بس.
 - **ملفات اتضافت:** `app/projects/page.tsx`، `components/sections/WorkGrid.tsx`. اتعدّل: `docs/portfolio.md` (section 4 و Phase 5).
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ✅ Approved
+**Fix rounds:** 1
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `○ /`، `○ /_not-found`، `○ /projects`، كلهم `Revalidate 30d / Expire 1y`)
+- `npm run dev`: ✅ (`/projects` → 200، ومفيش Errors في الـ Terminal. الـ Hydration Warning الوحيد في الـ Overlay كل سطوره `data-cursor-ref` اللي الـ Browser Tool بيحطها، مش من الكود)
+
+### Findings
+- 🔴 `components/sections/WorkGrid.tsx` (اتصلح في Round 1): `WorkGrid` كان بيستقبل `Work[]` كاملة ويعمل Import لـ `ProjectCard` جوه الـ Client Module. ده كان بيبعت `highlights` و `description` و `links` لكل الـ 13 عنصر في الـ RSC Payload من غير ما تتعرض، وبيحوّل `ProjectCard` و `next/image` و `Badge` و `NeuCard` لـ Client Code. ده ضد section 3 في `docs/nextjs-best-practices.md` ("نبعت اللي الـ Component محتاجه بس"، و "عشان نحط Server Component جوه Client Component، نبعته كـ Prop"). **الحل:** الـ Page بترندر `ProjectCard` على السيرفر وبتبعت `{ slug, type, card }` لـ `WorkGrid`، والـ Client بيفلتر بالـ `type` بس. الـ Payload مضغوط بقى 5.5KB بدل 5.8KB، ومفيش `highlights` فيه خالص.
+- 🟢 `app/projects/page.tsx`: الـ Intro مكتوب في الـ Page (UI Copy زي عناوين الـ Sections)، مش من `who-am-i.md`. ده مقبول، بس لو حبيت تغيّر الصياغة هي هنا.
+- 🟢 Canonical بيطلع `http://localhost:3000/projects` في الـ Dev، لأن `metadataBase` جاي من `siteConfig.url`. في الـ Production هيبقى الدومين الحقيقي.
 
 ## Open questions / Notes
 
