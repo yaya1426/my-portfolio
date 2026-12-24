@@ -3,8 +3,10 @@ export const THEME_STORAGE_KEY = "theme";
 export type Theme = "light" | "dark";
 
 export function resolveTheme(): Theme {
-  const stored = localStorage.getItem(THEME_STORAGE_KEY);
-  if (stored === "light" || stored === "dark") return stored;
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {}
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
