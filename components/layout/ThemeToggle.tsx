@@ -19,7 +19,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <NeuButton onClick={toggle} aria-label="Toggle theme" className="size-12 rounded-full p-0">
+    <NeuButton onClick={toggle} aria-label="Toggle theme" size="icon">
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
