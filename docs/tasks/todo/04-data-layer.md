@@ -8,12 +8,12 @@
 | --- | --- |
 | **Status** | 🟣 Implemented |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Not Reviewed |
+| **Code Review** | ✅ Approved |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Reviewed On** | — |
+| **Reviewed On** | 2026-12-24 |
 | **Merged On** | — |
 | **Branch** | `task/04-data-layer` |
 
@@ -24,6 +24,7 @@
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ Types والبيانات والـ Helpers جاهزة، والـ Lint والـ Build عدّوا |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
 
 ## What is the problem?
 
@@ -256,6 +257,24 @@ export function formatPeriod(period: Work["period"]): string
 - `data/types.ts`، `data/profile.ts`، `data/skills.ts`، `data/experience.ts`، `data/consultations.ts`، `data/projects.ts`، `data/contact.ts`، `data/work.ts`
 - `lib/format-period.ts`
 - اتعدلوا: `docs/who-am-i.md` (Stats، وقفل كل الـ TODOs)، و `docs/portfolio.md` (sections 4 و 5 و 10)
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ✅ Approved
+**Fix rounds:** 0
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `○ /`، `○ /_not-found`)
+- `npm run dev`: ✅ (`/` → 200، `/missing` → 404، مفيش Errors ولا Prerender Insights)
+
+### Findings
+- 🟡 `data/work.ts:18`: `getAllWork()` من غير `type` بترجع نفس الـ Array الداخلي، فلو أي Page عملت `.sort()` أو `.reverse()` عليه هيتغير الترتيب لكل الصفحات. الأحسن نرجّع `readonly Work[]` أو نسخة (`[...allWork]`).
+- 🟡 `data/work.ts:12`: الـ Duplicate Slug Check بيشتغل وقت الـ Import بس، ومفيش Page بتعمل Import لـ `data/work.ts` لحد Task 06. يعني الـ Build مش هيفشل على Slug متكرر غير لما الصفحات تستخدمه. ده متوقع، بس لازم ناخد بالنا منه.
+- 🟢 `data/consultations.ts:46`: العنوان `The Brief (previously Creatopy)` طويل على الـ Card. لو احتجنا، نضيف Field زي `formerName` في Task 07 بدل ما نقص النص.
+- 🟢 `lib/format-period.ts:15`: لو فيه `to` من غير `from` بترجع `""` من غير ما تعرض الـ `to`. مفيش حالة كده في الـ Data دلوقتي، والسلوك ده مطابق للـ Decision.
+
+مطابقة الـ Data لـ `docs/who-am-i.md` سطر بسطر: كل التواريخ والأرقام والـ Links والـ Tech Stacks مطابقة، والـ Featured 6 عناصر. الـ Structure سليم: `lib/` بيعمل `import type` بس من `data/types`، ومفيش Component بيقرا من `data/`. الصورة الشخصية Static Import من `data/images/` (best-practices §7)، و `new Date(Date.UTC(...))` في `formatPeriod` مش Current Time فمش محتاج `"use cache"` (§4).
 
 ## Open questions / Notes
 
