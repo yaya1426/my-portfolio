@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/06-home-page` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | الـ Home اتبنت (Hero + About + Skills + Experience + Featured) بـ CSS Animations و Scroll Reveal |
 
 ## What is the problem?
 
@@ -138,19 +139,34 @@ export function Reveal({ children }: { children: React.ReactNode }) {
 
 ### 10. التحقق (Definition of Done)
 
-- [ ] صفحة الـ Preview اتشالت، و `/` بتعرض الـ Hero (بالـ Stats) والـ About والـ Skills والـ Experience والـ 6 Featured
-- [ ] كل النصوص جاية من `data/`، ومفيش محتوى مكتوب جوه الـ Components
-- [ ] `h1` واحد في الصفحة، والـ Sections عليها `h2`
-- [ ] صورة الـ Hero بتتحمل الأول (Preload) ومفيش Layout Shift
-- [ ] الـ Background Shapes بتتحرك، وبتقف مع `prefers-reduced-motion: reduce`، ومفيش Horizontal Scroll على 360px
-- [ ] الـ Scroll Reveal شغال، والمحتوى ظاهر لو الـ JS مقفول (DevTools → Disable JavaScript)
-- [ ] الـ Experience Timeline مترتب من الأحدث، وكل عنصر بيودّي على صفحته
-- [ ] `ProjectCard` بيعرض الـ `type` والـ Period والـ Tech Stack صح، ومن غير Tech Stack لو فاضي
-- [ ] الـ Client Components الجديدة هي `Reveal` بس
-- [ ] شكل الصفحة سليم في الـ Theme الاتنين، وعلى Mobile و Tablet و Desktop
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors، و `/` لسه `○ (Static)` أو `◐ (Partial Prerender)`
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+- [x] صفحة الـ Preview اتشالت، و `/` بتعرض الـ Hero (بالـ Stats) والـ About والـ Skills والـ Experience والـ 6 Featured
+- [x] كل النصوص جاية من `data/`، ومفيش محتوى مكتوب جوه الـ Components
+- [x] `h1` واحد في الصفحة، والـ Sections عليها `h2`
+- [x] صورة الـ Hero بتتحمل الأول (Preload) ومفيش Layout Shift
+- [x] الـ Background Shapes بتتحرك، وبتقف مع `prefers-reduced-motion: reduce`، ومفيش Horizontal Scroll على 360px
+- [x] الـ Scroll Reveal شغال، والمحتوى ظاهر لو الـ JS مقفول (DevTools → Disable JavaScript)
+- [x] الـ Experience Timeline مترتب من الأحدث، وكل عنصر بيودّي على صفحته
+- [x] `ProjectCard` بيعرض الـ `type` والـ Period والـ Tech Stack صح، ومن غير Tech Stack لو فاضي
+- [x] الـ Client Components الجديدة هي `Reveal` بس
+- [x] شكل الصفحة سليم في الـ Theme الاتنين، وعلى Mobile و Tablet و Desktop
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors، و `/` لسه `○ (Static)` أو `◐ (Partial Prerender)`
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+
+## Implementation Notes
+
+- **اللي اتعمل:** الـ Home الحقيقية على Next.js 16.5.3 و Tailwind 4.3.3، وصفحة الـ Preview اتشالت. `app/page.tsx` بيقرا من `data/` بس ويبعت Props، والـ Title بـ `title.absolute` = `Yahya ElAraby — Staff Software Engineer & Founder of Yehia Tech`.
+- **الـ Hero:** عمودين من `md` (`grid-cols-[1fr_auto]`)، والصورة فوق على الموبايل. الصورة 800×800 بـ Static Import و `preload` و `sizes="(min-width: 768px) 288px, 192px"`. الـ Stats في `<dl>` بـ `flex-col-reverse` عشان الـ `dt` ييجي قبل الـ `dd` في الـ DOM والرقم يبان فوق.
+- **الـ Animations:** `--animate-float` (14s) و `--animate-float-slow` (22s، `reverse`) في `@theme`، و `@keyframes float` في `app/globals.css`. الـ Reveal بيستخدم الـ CSS `translate` Property مع Transition 0.6s.
+- **الـ Reveal:** مش بيخفي العنصر لو كان ظاهر في الشاشة وقت الـ Mount (عشان ميحصلش Flash للي فوق)، ولا لو `prefers-reduced-motion: reduce`. الـ Attribute بيبقى `pending` ثم `done`، بدل `data-revealed="true"` اللي في الـ How، عشان الـ CSS يستهدف حالة الإخفاء بس.
+- **`ProjectCard`:** بياخد `headingLevel` (`h3` افتراضي) عشان صفحة `/projects` في Task 07 تقدر تستخدم `h2`. الـ Card فيها Link واحد على العنوان بـ Stretched `::after` بيغطي الـ Card كلها، والـ Focus Outline على الـ `::after`. الـ `titleAr` بيظهر بـ `lang="ar" dir="rtl"`.
+- **التحقق:**
+  - الـ Server HTML فيه `h1` واحد و 4 `h2`، و 6 `<article>`، و Preload للصورة، ومفيش ولا `data-reveal`، فالمحتوى كله ظاهر من غير JS.
+  - مع Reduced Motion مفيش `data-reveal` خالص، ومدة الـ `float` بتبقى `1e-05s`.
+  - الـ Layout اتقاس بالـ JS: على 360px مفيش Horizontal Scroll والـ Stats عمودين. على 768px الـ Stats 4 والـ Skills والـ Featured عمودين. على 1280px الـ Skills والـ Featured 3 أعمدة والصورة 288px على يمين النص.
+  - الـ Screenshots في الـ Theme الاتنين سليمة. الـ Terminal نضيف (كله `GET / 200`).
+- **ملاحظة عن بيئة التحقق:** الـ Browser Tab اللي اتستخدم في الخلفية مش بيرسم Frames غير وقت الـ Screenshot، فالـ `IntersectionObserver` كان بيشتغل مع كل Screenshot بس. الـ Reveal اتأكد بالـ Attribute (`done`) والـ `opacity: 1` بعد الـ Scroll. الـ Transition نفسه (الحركة) يتشاف يدوي بالـ Scroll في Browser عادي.
+- **ملفات اتضافت:** `components/sections/{Hero,BackgroundShapes,AboutSection,SkillsSection,ExperienceSection,ProjectCard,FeaturedProjects,Reveal}.tsx`. اتعدّل: `app/page.tsx`، `app/globals.css`، `docs/portfolio.md` (section 4 و Phase 4 و `ProjectCard` في Phase 5).
 
 ## Open questions / Notes
 
