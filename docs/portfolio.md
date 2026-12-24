@@ -77,7 +77,7 @@ my-portifolio/
 ├── components/               # كل الـ Components (Server و Client)
 │   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge, SocialIcon (+ Menu/Close)...
 │   ├── layout/               # Navbar, NavLink, MobileMenu, Footer, ThemeToggle, theme-script.ts
-│   └── sections/             # Hero, SkillsSection, ExperienceSection, ProjectCard...
+│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, Reveal
 ├── lib/                      # Helpers عامة مش Components
 │   ├── cn.ts                 # دمج الـ className
 │   ├── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
@@ -301,17 +301,17 @@ type Contact = {
 
 ### Phase 4: Home Page (`/`)
 
-- [ ] `Hero`: Intro سريع + CTA (Work / Contact) + Stats Strip
-- [ ] `AboutSection` (الـ Bio)
-- [ ] Animated Background Shapes
-- [ ] `SkillsSection`
-- [ ] `ExperienceSection` (Timeline)
-- [ ] `FeaturedProjects`
-- [ ] Scroll Reveal Animations + `prefers-reduced-motion`
+- [x] `Hero`: Intro سريع + CTA (Work / Contact) + Stats Strip
+- [x] `AboutSection` (الـ Bio)
+- [x] Animated Background Shapes
+- [x] `SkillsSection`
+- [x] `ExperienceSection` (Timeline)
+- [x] `FeaturedProjects`
+- [x] Scroll Reveal Animations + `prefers-reduced-motion`
 
 ### Phase 5: Projects Page (`/projects`)
 
-- [ ] `ProjectCard`
+- [x] `ProjectCard` (اتعمل في Task 06)
 - [ ] Grid لكل المشاريع
 - [ ] Filter بالـ `type` (Projects / Experience / Consultation)
 - [ ] Metadata للصفحة
