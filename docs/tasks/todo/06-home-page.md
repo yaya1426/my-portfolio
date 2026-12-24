@@ -8,12 +8,12 @@
 | --- | --- |
 | **Status** | 🟣 Implemented |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Not Reviewed |
+| **Code Review** | ✅ Approved |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Reviewed On** | — |
+| **Reviewed On** | 2026-12-24 |
 | **Merged On** | — |
 | **Branch** | `task/06-home-page` |
 
@@ -24,6 +24,7 @@
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ Home اتبنت (Hero + About + Skills + Experience + Featured) بـ CSS Animations و Scroll Reveal |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
 
 ## What is the problem?
 
@@ -167,6 +168,23 @@ export function Reveal({ children }: { children: React.ReactNode }) {
   - الـ Screenshots في الـ Theme الاتنين سليمة. الـ Terminal نضيف (كله `GET / 200`).
 - **ملاحظة عن بيئة التحقق:** الـ Browser Tab اللي اتستخدم في الخلفية مش بيرسم Frames غير وقت الـ Screenshot، فالـ `IntersectionObserver` كان بيشتغل مع كل Screenshot بس. الـ Reveal اتأكد بالـ Attribute (`done`) والـ `opacity: 1` بعد الـ Scroll. الـ Transition نفسه (الحركة) يتشاف يدوي بالـ Scroll في Browser عادي.
 - **ملفات اتضافت:** `components/sections/{Hero,BackgroundShapes,AboutSection,SkillsSection,ExperienceSection,ProjectCard,FeaturedProjects,Reveal}.tsx`. اتعدّل: `app/page.tsx`، `app/globals.css`، `docs/portfolio.md` (section 4 و Phase 4 و `ProjectCard` في Phase 5).
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ✅ Approved
+**Fix rounds:** 1
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `○ /`، `○ /_not-found`، الاتنين `Revalidate 30d / Expire 1y` بسبب سنة الـ Footer المتعملها Cache)
+- `npm run dev`: ✅ (`/` → 200، `/projects/yassir` → 404 متوقع لحد Task 08، ومفيش Errors ولا Insights في الـ Terminal)
+
+### Findings
+- 🔴 `components/sections/Hero.tsx:29` (اتصلح في Round 1): الـ `p-4` على `NeuCard` بتاع الـ Stats مكانش بيشتغل. `cn()` مبيشيلش الـ Classes المتعارضة، و `.p-6` بتاعة `NeuCard` جاية بعد `.p-4` في الـ CSS المتبني، فالـ `p-6` هي اللي بتكسب دايماً. الـ Class اتشالت، والشكل بالـ `p-6` اتشاف سليم في الـ Screenshots على 360px.
+- 🟡 `app/globals.css`: لو حد عمل Print للصفحة قبل ما يعمل Scroll، الـ Sections اللي لسه `pending` هتطلع فاضية. ممكن نضيف `@media print { [data-reveal="pending"] { opacity: 1; translate: none; } }`.
+- 🟡 `components/ui/NeuCard.tsx`: أي `className` بيغيّر الـ Padding أو الـ Shadow أو الـ Background مش هيشتغل لنفس السبب. لو Task 07 أو 08 احتاجوا Card بـ Padding مختلف، الأحسن نضيف Prop (زي `padding`) بدل `className`.
+- 🟢 `components/sections/ProjectCard.tsx`: الـ Stretched Link بيغطي الـ Card كلها، فالـ Text Selection جوه الـ Card مش سهل. ده Trade-off مقبول للـ Pattern ده.
+- 🟢 `components/sections/ProjectCard.tsx`: الـ `titleAr` بـ `dir="rtl"` بيتحاذى يمين تحت عنوان إنجليزي متحاذي شمال. ده صح للعربي، بس لو الشكل مش عاجبك ممكن نخليه `text-left` مع الاحتفاظ بالـ `dir`.
 
 ## Open questions / Notes
 
