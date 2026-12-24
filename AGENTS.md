@@ -6,6 +6,8 @@ This file is the single instructions file for every coding agent (Cursor, Codex,
 
 A personal portfolio built with Next.js (App Router), TypeScript, and Tailwind CSS. Project decisions, roadmap, and folder structure live in [`docs/portfolio.md`](docs/portfolio.md). Tasks live in [`docs/tasks/`](docs/tasks/) (`todo/` and `done/`).
 
+Personal content (profile, skills, work, contact) lives in [`docs/who-am-i.md`](docs/who-am-i.md). Build `data/` from it only, never invent facts, and ask about anything marked TODO.
+
 ## Skills
 
 All skills live in [`.cursor/skills/`](.cursor/skills/), one folder per skill with a `SKILL.md`. That folder is the only source of truth; the other agents' skill folders are symlinks to it:
