@@ -6,15 +6,15 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟣 Implemented |
+| **Status** | 🟢 Done |
 | **Implemented** | ✅ Yes |
 | **Code Review** | ✅ Approved |
-| **Merged** | ❌ No |
+| **Merged** | ✅ Yes |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
 | **Reviewed On** | 2026-12-24 |
-| **Merged On** | — |
+| **Merged On** | 2026-12-24 |
 | **Branch** | `task/02-design-system` |
 
 ### Status History
@@ -27,6 +27,7 @@
 | 2026-12-24 | 🔵 In Progress | Code Review ❌: 1 blocking finding |
 | 2026-12-24 | 🟣 Implemented | اتصلح الـ 🔴 (`resolveTheme` + `try/catch`) |
 | 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
+| 2026-12-24 | 🟢 Done | اتعملها Merge على main واتنقلت لـ done/ |
 
 ## What is the problem?
 
