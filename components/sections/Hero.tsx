@@ -26,7 +26,7 @@ export function Hero({ profile }: { profile: Profile }) {
 
           <dl className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {profile.stats.map((stat) => (
-              <NeuCard key={stat.label} className="flex flex-col-reverse p-4 text-center">
+              <NeuCard key={stat.label} className="flex flex-col-reverse text-center">
                 <dt className="mt-1 text-xs text-muted">{stat.label}</dt>
                 <dd className="text-2xl font-extrabold text-accent">{stat.value}</dd>
               </NeuCard>
