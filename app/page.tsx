@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Badge } from "@/components/ui/Badge";
 import { NeuButton } from "@/components/ui/NeuButton";
 import { NeuCard } from "@/components/ui/NeuCard";
@@ -7,21 +5,14 @@ import { NeuInput } from "@/components/ui/NeuInput";
 import { NeuTextarea } from "@/components/ui/NeuTextarea";
 import { Section } from "@/components/ui/Section";
 
-export const metadata: Metadata = {
-  title: "Design System Preview",
-};
-
 // Temporary preview of the design system; replaced by the real Home in Phase 4.
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 pt-10">
-        <div>
-          <h1 className="text-4xl font-extrabold tracking-tight">Design System</h1>
-          <p className="mt-2 text-muted">Neumorphism primitives in light and dark.</p>
-        </div>
-        <ThemeToggle />
-      </header>
+    <>
+      <div className="mx-auto w-full max-w-5xl px-6 pt-10">
+        <h1 className="text-4xl font-extrabold tracking-tight">Design System</h1>
+        <p className="mt-2 text-muted">Neumorphism primitives in light and dark.</p>
+      </div>
 
       <Section id="buttons" title="Buttons">
         <div className="flex flex-wrap items-center gap-6">
@@ -84,6 +75,6 @@ export default function Home() {
       <Section>
         <p className="font-mono text-sm text-muted">const mono = &quot;JetBrains Mono&quot;;</p>
       </Section>
-    </main>
+    </>
   );
 }

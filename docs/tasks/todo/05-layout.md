@@ -6,12 +6,12 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟡 To Do |
+| **Status** | 🔵 In Progress |
 | **Implemented** | ❌ No |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
-| **Started** | — |
+| **Started** | 2026-12-24 |
 | **Implemented On** | — |
 | **Reviewed On** | — |
 | **Merged On** | — |
@@ -22,6 +22,7 @@
 | التاريخ | الحالة | ملاحظات |
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
+| 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 
 ## What is the problem?
 
