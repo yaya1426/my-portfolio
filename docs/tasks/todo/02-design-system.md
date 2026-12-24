@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/02-design-system` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | الـ Tokens والخطوط والـ Theme والـ Primitives خلصوا؛ الـ Lint والـ Build عدّوا؛ تجربة الـ Focus بالـ `Tab` لسه يدوي |
 
 ## What is the problem?
 
@@ -220,21 +221,55 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 ### 10. التحقق (Definition of Done)
 
-- [ ] الـ Tokens كلها CSS Variables في `globals.css`، ومفيش لون أو ظل Hardcoded في أي Component
-- [ ] Classes زي `bg-surface` و `shadow-raised` و `shadow-inset` و `rounded-neu` شغالة وبتتغير مع الـ Theme
-- [ ] الخطوط الجديدة شغالة بـ `next/font`، و Geist اتشال
-- [ ] أول زيارة (من غير `localStorage`) بتمشي على `prefers-color-scheme` بتاع الجهاز
-- [ ] الـ `ThemeToggle` بيقلب الـ Theme، والاختيار بيفضل بعد الـ Refresh
-- [ ] مفيش Flash للـ Theme الغلط وقت الـ Refresh (نجرب على الـ Dark مع Hard Reload)
-- [ ] الـ Primitives الست موجودين في `components/ui/` وظاهرين في صفحة الـ Preview، وشكلهم سليم في الـ Theme الاتنين
-- [ ] `ThemeToggle` هو الـ Client Component الوحيد، والـ Primitives كلها Server Components
-- [ ] الـ Contrast بيعدي WCAG AA للنصوص والـ Accent في الـ Theme الاتنين
-- [ ] كل Interactive Element ليه Focus State واضح بالـ Keyboard
-- [ ] الـ Transitions بتقف مع `prefers-reduced-motion: reduce`
-- [ ] `docs/portfolio.md` متحدث (Phase 1 والقرارات المفتوحة)
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors، و `/` لسه `○ (Static)` أو `◐ (Partial Prerender)`
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+- [x] الـ Tokens كلها CSS Variables في `globals.css`، ومفيش لون أو ظل Hardcoded في أي Component
+- [x] Classes زي `bg-surface` و `shadow-raised` و `shadow-inset` و `rounded-neu` شغالة وبتتغير مع الـ Theme
+- [x] الخطوط الجديدة شغالة بـ `next/font`، و Geist اتشال
+- [x] أول زيارة (من غير `localStorage`) بتمشي على `prefers-color-scheme` بتاع الجهاز
+- [x] الـ `ThemeToggle` بيقلب الـ Theme، والاختيار بيفضل بعد الـ Refresh
+- [x] مفيش Flash للـ Theme الغلط وقت الـ Refresh (نجرب على الـ Dark مع Hard Reload)
+- [x] الـ Primitives الست موجودين في `components/ui/` وظاهرين في صفحة الـ Preview، وشكلهم سليم في الـ Theme الاتنين
+- [x] `ThemeToggle` هو الـ Client Component الوحيد، والـ Primitives كلها Server Components
+- [x] الـ Contrast بيعدي WCAG AA للنصوص والـ Accent في الـ Theme الاتنين
+- [ ] كل Interactive Element ليه Focus State واضح بالـ Keyboard (الـ Classes موجودة على كل Element والـ CSS متولد، بس الـ `Tab` الحقيقي متجربش، شوف الـ Implementation Notes)
+- [x] الـ Transitions بتقف مع `prefers-reduced-motion: reduce`
+- [x] `docs/portfolio.md` متحدث (Phase 1 والقرارات المفتوحة)
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors، و `/` لسه `○ (Static)` أو `◐ (Partial Prerender)`
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+
+## Implementation Notes
+
+**اللي اتعمل** (Next.js `16.5.3`، React `19.3.1`، Tailwind `4.3.3`):
+
+- **الـ Tokens:** في `app/globals.css`. الـ Radius والـ Shadow Distance على `:root`، والألوان والظلال على `[data-theme="light"]` و `[data-theme="dark"]`، ومربوطين بـ Tailwind بـ `@theme inline`. الـ Classes المتاحة: `bg-bg` / `bg-surface` / `text-text` / `text-muted` / `bg-accent` / `text-accent` / `text-accent-contrast`، و `rounded-neu-sm` / `rounded-neu` / `rounded-neu-lg`، و `shadow-raised` / `shadow-raised-sm` / `shadow-inset` / `shadow-inset-sm`. والـ `dark:` Variant مربوط بـ `data-theme="dark"`.
+- **الـ Accent (Orange):** `#b93f0b` في الـ Light و `#f97316` في الـ Dark. الـ `#e8590c` الأصلي كان هيوقع: 2.94:1 على الخلفية و 3.58:1 مع النص الأبيض.
+- **الـ Contrast** (اتحسب بمعادلة WCAG):
+
+  | | Light (`#e6e9ef`) | Dark (`#23262d`) |
+  | --- | --- | --- |
+  | `--text` | 12.76:1 | 12.59:1 |
+  | `--text-muted` | 6.52:1 | 6.89:1 |
+  | `--accent` على الخلفية (Links والـ Focus Outline) | 4.57:1 | 5.40:1 |
+  | `--accent-contrast` على `--accent` (زرار الـ CTA) | 5.56:1 | 6.74:1 |
+
+- **الخطوط:** `app/fonts.ts` فيه Manrope (`--font-sans-family`) و JetBrains Mono (`--font-mono-family`). الـ `layout.tsx` بيحط الـ Variables على `<html>`، و Geist اتشال.
+- **الـ Theme:** الـ Inline Script في `<head>` بيقرا `localStorage` ولو مفيش يرجع لـ `prefers-color-scheme`. الـ Script String وثوابت الـ Theme في `components/layout/theme-script.ts`. الـ `ThemeToggle` بيعرض أيقونتين والـ CSS بيخفي واحدة (`dark:hidden` / `hidden dark:block`)، فمفيش State ومفيش Hydration Mismatch.
+- **اتجرب في الـ Browser:** أول زيارة من غير `localStorage` والجهاز Dark طلعت Dark. الضغط على الـ Toggle خزّن `light`، والـ Reload فضل Light رغم إن الجهاز Dark (يعني الـ Script هو اللي بيحدد قبل الـ Paint). الخطين اتحملوا (`Manrope`، `JetBrains Mono`). مع `prefers-reduced-motion: reduce` الـ `transition-duration` بقى `0.01ms`. ومفيش Issues في الـ Next Dev Tools ولا Errors في الـ Terminal.
+- **الـ Focus:** كل Element تفاعلي عليه `focus-visible:outline-2 outline-offset-2 outline-accent`، واتأكدنا إن الـ Rules دي متولدة في الـ CSS. بس `:focus-visible` متجربش بـ `Tab` حقيقي، لأن الـ Browser المستخدم في الاختبار شغال في الخلفية ومبياخدش Focus. محتاج تجربة يدوية سريعة بالـ `Tab` في الـ Theme الاتنين.
+
+**الاختلافات عن الـ How:**
+
+- `ThemeToggle` فيه `useLayoutEffect` بيرجّع الـ `data-theme`. السبب إن الـ Strict Mode في الـ Dev بيعمل Remount وبيمسح الـ Attributes اللي الـ Script حطها على `<html>` (حسب `app/guides/preventing-flash-before-hydration.md`). في الـ Production مبيعملش حاجة.
+- `NeuButton` اتضاف له Prop `size` (`md` / `icon`). الـ `cn` بيعمل Join بس ومبيحلش التعارض بين Classes زي `px-6` و `p-0`، فزرار الـ Icon كان بياخد Padding الزرار العادي والأيقونة بتختفي. القاعدة من هنا: أي Override بيتعارض مع Class في Primitive يبقى Prop، مش `className`.
+- اتضافوا `shadow-raised-sm` و `shadow-inset-sm` (للـ Hover وللـ `Badge`).
+- `NeuInput` بيصدّر `fieldClasses` و `labelClasses` عشان `NeuTextarea` يستخدمهم ويفضل شكلهم واحد.
+- `NeuInput` و `NeuTextarea` محتاجين `id` و `label` الاتنين إجباري.
+
+**الملفات:**
+
+- جديد: `app/fonts.ts`، `lib/cn.ts`، `components/layout/theme-script.ts`، `components/layout/ThemeToggle.tsx`، `components/ui/{NeuCard,NeuButton,NeuInput,NeuTextarea,Badge,Section}.tsx`
+- اتعدل: `app/globals.css`، `app/layout.tsx`، `app/page.tsx` (Preview مؤقت)، `docs/portfolio.md`
+- Folder جديد: `lib/`
 
 ## Open questions / Notes
 
