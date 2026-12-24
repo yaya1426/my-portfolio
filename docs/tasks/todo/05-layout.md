@@ -8,12 +8,12 @@
 | --- | --- |
 | **Status** | 🟣 Implemented |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Not Reviewed |
+| **Code Review** | ✅ Approved |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Reviewed On** | — |
+| **Reviewed On** | 2026-12-24 |
 | **Merged On** | — |
 | **Branch** | `task/05-layout` |
 
@@ -24,6 +24,7 @@
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ Navbar والـ Footer والـ 404 جاهزين، والـ Lint والـ Build عدّوا |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
 
 ## What is the problem?
 
@@ -148,7 +149,7 @@ Server Component بياخد `icon: Social["icon"]` ويرجع Inline SVG (Linked
 - `app/layout.tsx`: `metadataBase` و `title.template` و `description` و `openGraph`. الـ Body: Skip Link ← `Navbar` ← `<main id="main" tabIndex={-1}>` ← `Footer`. الـ Layout هو اللي بيقرا `profile` و `contact` و `siteConfig` ويبعتهم Props.
 - `components/layout/Navbar.tsx` (Server): `<header>` Sticky + `<nav aria-label="Main">`، والـ Logo (الاسم من `md`، و `YE` في دايرة تحت `md`)، والـ Links، و `ThemeToggle`، و `MobileMenu`.
 - `components/layout/NavLink.tsx` (Client): `usePathname()` + `aria-current="page"` + `shadow-inset text-accent`. `/` Exact، والباقي `pathname === href || startsWith(href + "/")`.
-- `components/layout/MobileMenu.tsx` (Client): الـ State هو الـ Pathname اللي الـ Menu اتفتح عليه (`openOn`)، فأي Navigation بتقفله من غير `useEffect`. `Escape` بيقفل ويرجّع الـ Focus للزرار، والضغط على Link بيقفل. الـ Panel بـ `hidden` و `aria-controls` و `aria-expanded`.
+- `components/layout/MobileMenu.tsx` (Client): `open` Boolean + `lastPathname`، وأي تغيير في الـ Pathname بيقفل الـ Menu وقت الـ Render من غير `useEffect` (اتعدل في الـ Code Review Round 1). `Escape` بيقفل ويرجّع الـ Focus للزرار، والضغط على Link بيقفل. الـ Panel بـ `hidden` و `aria-controls` و `aria-expanded`.
 - `components/layout/Footer.tsx` (Server، Async): الـ Socials كـ `<a target="_blank" rel="noopener noreferrer" aria-label>` بنفس شكل `NeuButton size="icon"`، والسنة من `getCurrentYear()` عليها `"use cache"` + `cacheLife("max")` (`messages/blocking-prerender-current-time.md`).
 - `components/ui/SocialIcon.tsx`: `SocialIcon` (4 أيقونات Fill) + `MenuIcon` و `CloseIcon` (Stroke)، كلهم `aria-hidden`.
 - `app/not-found.tsx`: `h1` + جملة + زرارين (`/` و `/projects`)، و `metadata.title = "Not found"`.
@@ -177,6 +178,26 @@ Server Component بياخد `icon: Social["icon"]` ويرجع Inline SVG (Linked
 
 - اتضافت: `lib/site.ts`، و `components/layout/{Navbar,NavLink,MobileMenu,Footer}.tsx`، و `components/ui/SocialIcon.tsx`، و `app/not-found.tsx`
 - اتعدلت: `app/layout.tsx`، و `app/page.tsx`، و `components/ui/NeuButton.tsx`، و `docs/portfolio.md` (section 4 + Phase 3)
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ✅ Approved
+**Fix rounds:** 1
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `○ /` و `○ /_not-found`، الاتنين `Revalidate 30d / Expire 1y` بسبب `cacheLife("max")`)
+- `npm run dev`: ✅ (`/` → 200، `/missing` و `/projects` → 404 جوه الـ Layout، ومفيش Errors من الكود)
+
+### Findings
+- 🔴 (اتصلح في Round 1) `components/layout/MobileMenu.tsx:15`: الـ State كان `openOn` (الـ Pathname اللي الـ Menu اتفتح عليه)، وكان بيقفل بس من الـ Handlers بتاعة الـ Menu. لو اليوزر فتح الـ Menu وساب الصفحة بطريقة تانية (Back، الـ Logo، Link في الصفحة) وبعدين رجع لنفس الصفحة، الـ Menu كان بيتفتح تاني لوحده. الحل: `open` Boolean + `lastPathname`، والـ Menu بيقفل وقت الـ Render لما الـ Pathname يتغير (React: "Adjusting state when a prop changes").
+- 🟡 الحل ده متجربش على Client-side Navigation حقيقية، لأن `/` هو الـ Route الوحيد الموجود، والتنقل بينه وبين الـ 404 بيعمل Full Reload (`back_forward`). نجرّب Back/Forward والـ Menu مفتوح في Task 07 لما `/projects` يبقى موجود.
+- 🟡 `Enter` على زرار الـ Menu، والـ Focus States بالعين في الـ Theme الاتنين، لسه محتاجين تجربة يدوية (أداة الـ Browser مبتبعتش Trusted Keyboard Events، والـ Tab مكانش واخد Focus).
+- 🟢 `components/layout/Navbar.tsx:21`: على الموبايل الـ Text الظاهر `YE` مش جزء من الـ `aria-label` (`Yahya ElAraby, home`)، وده بيخالف WCAG 2.5.3 (Label in Name) بشكل بسيط. ممكن يتحل في Task 10 (مراجعة الـ Accessibility).
+- 🟢 `components/ui/SocialIcon.tsx`: فيه `MenuIcon` و `CloseIcon` كمان (حسب الـ Decision)، فاسم الملف مش دقيق. ممكن يبقى `Icons.tsx` لو الأيقونات زادت.
+- 🟢 Hydration Warning ظهر مرة واحدة في الـ Dev Overlay على `/missing`، والسبب `data-cursor-ref` اللي أداة الـ Browser بتحطها في الـ DOM قبل الـ Hydration. الـ HTML اللي جه بـ `curl` مفيهوش الـ Attributes دي، فده مش من الكود.
+
+باقي المراجعة: الـ Client Boundary صغيرة (`NavLink` و `MobileMenu` و `ThemeToggle` بس)، والـ Props اللي بتعدي للـ Client كلها Serializable (§3). `usePathname` من غير `Suspense` صح لأن كل الـ Routes Static (`app/api-reference/functions/use-pathname.md`). سنة الـ Copyright بـ `"use cache"` + `cacheLife("max")` زي `messages/blocking-prerender-current-time.md`. مفيش `cookies()` ولا `headers()` في الـ Layout (§4). الـ Links الداخلية بـ `next/link`، والخارجية `<a>` بـ `target="_blank" rel="noopener noreferrer"` (§5). `metadataBase` و `title.template` موجودين (§6). الـ Components مبتقراش من `data/`، والـ Layout هو اللي بيبعت الـ Props (Structure).
 
 ## Open questions / Notes
 
