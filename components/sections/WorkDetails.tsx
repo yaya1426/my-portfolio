@@ -33,7 +33,7 @@ export function WorkDetailsFrame({ children }: { children: ReactNode }) {
     <div className="mx-auto w-full max-w-3xl px-6 py-16">
       <Link
         href="/projects"
-        className={`inline-flex items-center gap-2 rounded-neu font-semibold text-muted hover:text-accent ${focusRing}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-neu font-semibold text-muted hover:text-accent ${focusRing}`}
       >
         <ArrowLeftIcon className="size-4" />
         All work

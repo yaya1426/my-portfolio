@@ -19,7 +19,7 @@ export function Navbar({ name, items }: NavbarProps) {
         <Link
           href="/"
           aria-label={`${name}, home`}
-          className="rounded-neu font-extrabold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-11 items-center rounded-neu font-extrabold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span className="hidden text-xl md:inline">{name}</span>
           <span className="flex size-12 items-center justify-center rounded-full font-mono shadow-raised md:hidden">
