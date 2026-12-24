@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/10-seo-and-polish` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | Sitemap و Robots و OG و Icons و JSON-LD، و Lighthouse 100 في الأربع Categories |
 
 ## What is the problem?
 
@@ -138,18 +139,60 @@ npm run build && npm run start
 
 ### 11. التحقق (Definition of Done)
 
-- [ ] `/sitemap.xml` فيها كل الصفحات (3 + 13 = 16 URL) بالـ `siteConfig.url`
-- [ ] `/robots.txt` بيسمح بكل حاجة وبيشاور على الـ Sitemap
-- [ ] `og:image` موجود في `/` و `/projects` و `/contact`، والصورة شكلها سليم (نجرب بـ [opengraph.xyz](https://www.opengraph.xyz) بعد الـ Deploy أو بفتح `/opengraph-image` محلياً)
-- [ ] الـ Favicon الجديد ظاهر في الـ Tab، و `apple-icon` موجود
-- [ ] الـ JSON-LD بيعدي في [Rich Results Test](https://search.google.com/test/rich-results) أو [Schema Validator](https://validator.schema.org)
-- [ ] الـ Findings المتأجلة من Task 02 اتصلحت أو اتكتب سبب تأجيلها
-- [ ] مراجعة الـ Responsive على الـ 5 أحجام في الـ Theme الاتنين من غير مشاكل
-- [ ] مراجعة الـ Accessibility كاملة (Keyboard، Headings، Alt، Contrast، Landmarks)
-- [ ] Lighthouse أكتر من 90 في الأربع Categories على الـ 4 صفحات، والنتايج متسجلة
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors، وكل الـ Routes `○` أو `●` أو `◐`
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console
+- [x] `/sitemap.xml` فيها كل الصفحات (3 + 13 = 16 URL) بالـ `siteConfig.url`
+- [x] `/robots.txt` بيسمح بكل حاجة وبيشاور على الـ Sitemap
+- [x] `og:image` موجود في `/` و `/projects` و `/contact`، والصورة شكلها سليم (نجرب بـ [opengraph.xyz](https://www.opengraph.xyz) بعد الـ Deploy أو بفتح `/opengraph-image` محلياً)
+- [x] الـ Favicon الجديد ظاهر في الـ Tab، و `apple-icon` موجود
+- [x] الـ JSON-LD بيعدي في [Rich Results Test](https://search.google.com/test/rich-results) أو [Schema Validator](https://validator.schema.org)
+- [x] الـ Findings المتأجلة من Task 02 اتصلحت أو اتكتب سبب تأجيلها
+- [x] مراجعة الـ Responsive على الـ 5 أحجام في الـ Theme الاتنين من غير مشاكل
+- [x] مراجعة الـ Accessibility كاملة (Keyboard، Headings، Alt، Contrast، Landmarks)
+- [x] Lighthouse أكتر من 90 في الأربع Categories على الـ 4 صفحات، والنتايج متسجلة
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors، وكل الـ Routes `○` أو `●` أو `◐`
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console
+
+## Implementation Notes
+
+**اللي اتعمل (Next.js 16.5.3، React 19.3.1، Tailwind 4.3.3):**
+
+- `app/sitemap.ts`: 16 URL (3 صفحات + 13 Slug) من `siteConfig.url`، من غير `lastModified`. `app/robots.ts` بيسمح بكل حاجة وبيشاور على `/sitemap.xml`.
+- `app/opengraph-image.tsx`: 1200×630 Dark، فيه الاسم والـ Title والصورة الشخصية في دايرة بإطار Accent. الصورة بتتقرا من `loadOgAvatar()` في `lib/og.ts` (عليه `"use cache"` + `cacheLife("max")`) كـ Base64 Data URL. صفحات التفاصيل لسه بتستخدم الـ OG بتاعها من Task 08.
+- `twitter: { card: "summary_large_image" }` في الـ Root Metadata.
+- `app/favicon.ico` اتشال. `app/icon.tsx` (64×64، دايرة) و `app/apple-icon.tsx` (180×180، مربع) بيستخدموا `renderMonogram()` من `lib/icon.tsx`. الـ Apple Icon مربع لأن iOS بيدوّر الأركان لوحده وبيملا الـ Transparent بالأسود. الاتنين `○` Static في الـ Build.
+- JSON-LD `Person` في `app/page.tsx` (`name`، `jobTitle`، `description`، `url`، `image`، `sameAs`)، كل القيم من `data/` و `lib/site.ts`، و `<` متعمله Escape لـ `\u003c`.
+- `Section`: لو فيه `title` ومفيش `id` بيستخدم `useId()`، فكل Section عنده `aria-labelledby`.
+- الـ Touch Targets: الـ Logo في الـ Navbar (كان 28px)، و Link الـ "All work" في صفحة التفاصيل (24px)، والـ Social Links في `/contact` (40px) بقوا `min-h-11` (44px).
+
+**الانحرافات عن الـ How:**
+
+- **الـ Hover على الموبايل (step 6):** مفيش تعديل في `NeuButton`. Tailwind 4 بيحط `hover:` جوه `@media (hover: hover)` لوحده (اتأكدنا من الـ CSS بعد الـ Build)، فالمشكلة مش موجودة أصلاً. اتكتب كقرار في `docs/portfolio.md`.
+- **`NeuButton` كـ Link Disabled:** مش مستخدم في أي مكان، فسيبناه من غير Prop جديد.
+- **Lighthouse و axe:** بدل Chrome DevTools يدوي، اتشغّل Lighthouse 13.9.1 Headless بـ `npx` على Google Chrome المتسطب، و axe-core و Puppeteer من نفس الـ Cache، على `next start`. مفيش أي Dependency اتضافت للمشروع.
+- **الـ JSON-LD:** اتجرب على [Schema Validator](https://validator.schema.org) بالـ HTML بتاع `/`: Object واحد `Person`، 0 Errors و 0 Warnings. الـ Rich Results Test محتاج URL Public، ومفيش Rich Result لـ `Person` أصلاً.
+- **الـ URLs لسه `localhost`** في الـ Sitemap والـ OG والـ JSON-LD، زي القرار، لحد ما `NEXT_PUBLIC_SITE_URL` يتظبط في Task 11.
+
+**Lighthouse (Production Build، Headless):**
+
+| الصفحة | الجهاز | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- | --- |
+| `/` | Mobile | 100 | 100 | 100 | 100 |
+| `/` | Desktop | 100 | 100 | 100 | 100 |
+| `/projects` | Mobile | 100 | 100 | 100 | 100 |
+| `/projects` | Desktop | 100 | 100 | 100 | 100 |
+| `/projects/tabby` | Mobile | 100 | 100 | 100 | 100 |
+| `/projects/tabby` | Desktop | 100 | 100 | 100 | 100 |
+| `/contact` | Mobile | 100 | 100 | 100 | 100 |
+| `/contact` | Desktop | 100 | 100 | 100 | 100 |
+
+**مراجعة الـ Responsive والـ Accessibility:**
+
+- الـ 6 صفحات على 360 و 390 و 768 و 1280 و 1536px في الـ Light والـ Dark: مفيش Horizontal Scroll في أي حالة، وبعد التصليح كل الـ Targets 44px أو أكتر (ما عدا الـ Skip Link وهو مخفي لحد الـ Focus، والـ Links اللي جوه النص).
+- axe (WCAG 2.1 AA + Best Practices) على 390 و 1280 في الـ Theme الاتنين: من غير Issues. axe كان بيطلع Contrast في الـ Home بس لأن الـ Sections اللي لسه مظهرتش بالـ `Reveal` بتبقى `opacity: 0`. لما شلنا `data-reveal` النتيجة بقت نظيفة.
+- الـ Keyboard: الـ Tab بيعدي على كل حاجة بالترتيب وعليها Focus Ring (الـ Cards الـ Ring بتاعها على الـ `::after`، والـ Reason Radios الـ Ring على الـ Label).
+- الـ Headings: `h1` واحد في كل صفحة ومن غير قفز.
+
+**Files اتضافت:** `app/sitemap.ts`، `app/robots.ts`، `app/opengraph-image.tsx`، `app/icon.tsx`، `app/apple-icon.tsx`، `lib/icon.tsx`. **اتشال:** `app/favicon.ico`.
 
 ## Open questions / Notes
 
