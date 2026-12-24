@@ -77,7 +77,7 @@ my-portifolio/
 ├── components/               # كل الـ Components (Server و Client)
 │   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge, SocialIcon (+ Menu/Close)...
 │   ├── layout/               # Navbar, NavLink, MobileMenu, Footer, ThemeToggle, theme-script.ts
-│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, Reveal
+│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, WorkGrid, Reveal
 ├── lib/                      # Helpers عامة مش Components
 │   ├── cn.ts                 # دمج الـ className
 │   ├── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
@@ -113,6 +113,7 @@ my-portifolio/
 - الـ Helpers العامة (زي `cn` لدمج الـ `className`) في `lib/`.
 - الإعدادات العامة للموقع (الاسم، الـ URL، الـ Nav) في `lib/site.ts`، و `app/layout.tsx` هو اللي بيبعتها لـ `Navbar` و `Footer` كـ Props.
 - الـ Links الخارجية اللي شكلها Button بتستخدم `<a>` مع `neuButtonClasses()` من `NeuButton.tsx`، بدل `NeuButton href` (اللي بيستخدم `next/link`).
+- الـ Client Component اللي بيفلتر أو بيرتب Cards (زي `WorkGrid`) مبياخدش البيانات الكاملة. الـ Page بترندر الـ Cards على السيرفر وبتبعتها كـ `ReactNode` مع الحقول اللي الفلتر محتاجها بس (`{ slug, type, card }`).
 - الـ Primitives بتستخدم Logical Properties (`ps-*` / `pe-*` / `ms-*` / `me-*`) بدل `pl-*` / `pr-*`، عشان لو ضفنا عربي بعدين يبقى الـ RTL سهل.
 
 ---
@@ -312,9 +313,9 @@ type Contact = {
 ### Phase 5: Projects Page (`/projects`)
 
 - [x] `ProjectCard` (اتعمل في Task 06)
-- [ ] Grid لكل المشاريع
-- [ ] Filter بالـ `type` (Projects / Experience / Consultation)
-- [ ] Metadata للصفحة
+- [x] Grid لكل المشاريع
+- [x] Filter بالـ `type` (Projects / Experience / Consultation)
+- [x] Metadata للصفحة
 
 ### Phase 6: Project Details (`/projects/[slug]`)
 
