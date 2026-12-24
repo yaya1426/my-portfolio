@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "agents:link": "bash scripts/link-agent-skills.sh",
+    "agents:check": "bash scripts/link-agent-skills.sh --check"
   },
   "dependencies": {
     "next": "16.5.3",

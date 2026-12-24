@@ -22,7 +22,7 @@ Step 2 of 4 in the task workflow. Input: a task file in `docs/tasks/todo/`. If t
 
 Read the whole task file, `docs/portfolio.md`, and `docs/nextjs-best-practices.md`.
 
-- For every item under **Open questions / Notes** that is still a question, ask the user. Use the AskQuestion tool with the options and the recommendation first. Group the questions into one form.
+- For every item under **Open questions / Notes** that is still a question, ask the user. Use your agent's structured question tool if it has one (e.g. AskQuestion in Cursor, AskUserQuestion in Claude Code); otherwise ask in chat. List the options with the recommendation first, and group the questions into one form or message.
 - **Do not write any code until every question has an answer.** Never pick an answer on the user's behalf.
 - Write each answer back into the task file. Turn the question into a decision (`**Decision:** …`), and update the **How** steps if the answer changes them.
 - If a decision changes a project-wide decision (stack, structure, design), also update `docs/portfolio.md`, including its "قرارات لسه مفتوحة" list.

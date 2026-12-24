@@ -1,3 +1,33 @@
+# Agent Instructions
+
+This file is the single instructions file for every coding agent (Cursor, Codex, Claude Code, Antigravity, Gemini CLI). `CLAUDE.md` and `GEMINI.md` are symlinks to it, so edit only this file.
+
+## Project
+
+A personal portfolio built with Next.js (App Router), TypeScript, and Tailwind CSS. Project decisions, roadmap, and folder structure live in [`docs/portfolio.md`](docs/portfolio.md). Tasks live in [`docs/tasks/`](docs/tasks/) (`todo/` and `done/`).
+
+## Skills
+
+All skills live in [`.cursor/skills/`](.cursor/skills/), one folder per skill with a `SKILL.md`. That folder is the only source of truth; the other agents' skill folders are symlinks to it:
+
+| Agent | Skills folder |
+| --- | --- |
+| Cursor | `.cursor/skills` (source) |
+| Claude Code | `.claude/skills` |
+| Codex, Gemini CLI | `.agents/skills` |
+| Antigravity | `.agent/skills` |
+
+To add or change a skill, edit `.cursor/skills/` only. Run `npm run agents:link` to recreate the symlinks (for example after a clone with symlinks disabled), and `npm run agents:check` to verify them.
+
+Task workflow, in order. Run a skill only when the user asks for it:
+
+1. `plan-new-task`: write a new task file in `docs/tasks/todo/`.
+2. `implement-task`: implement a planned task on its own branch.
+3. `code-review-task`: review the implemented task.
+4. `finalize-task`: merge, clean up, and move the task to `docs/tasks/done/`.
+
+If your agent doesn't load skills automatically, read the matching `SKILL.md` and follow it.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

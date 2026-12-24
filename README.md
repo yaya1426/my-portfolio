@@ -19,6 +19,8 @@ Open [http://localhost:3000](http://localhost:3000).
 - `npm run build`: build for production
 - `npm start`: run the production build
 - `npm run lint`: run ESLint
+- `npm run agents:link`: link every agent's skills folder to `.cursor/skills` (see [`AGENTS.md`](AGENTS.md))
+- `npm run agents:check`: verify those links
 
 ## Docs
 
