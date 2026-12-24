@@ -74,6 +74,9 @@ my-portifolio/
 │   │   ├── page.tsx
 │   │   └── actions.ts        # Server Action بتاع الفورم
 │   ├── not-found.tsx
+│   ├── opengraph-image.tsx   # OG Image الموقع (/ و /projects و /contact)
+│   ├── icon.tsx              # الـ Favicon: YE في دايرة
+│   ├── apple-icon.tsx        # Apple Touch Icon: YE في مربع
 │   ├── sitemap.ts
 │   └── robots.ts
 ├── components/               # كل الـ Components (Server و Client)
@@ -85,7 +88,8 @@ my-portifolio/
 │   ├── contact-form.ts       # الـ Reasons والـ Limits والـ ContactState (مشتركين بين الـ Action والفورم)
 │   ├── email.ts              # sendEmail() بـ Resend (server-only)
 │   ├── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
-│   ├── og.ts                 # ألوان ومقاس وخطوط الـ OG Images
+│   ├── icon.tsx              # renderMonogram(): الـ YE بتاع app/icon و app/apple-icon
+│   ├── og.ts                 # ألوان ومقاس وخطوط والصورة الشخصية للـ OG Images
 │   ├── site.ts               # siteConfig: الاسم، الـ URL، الـ Nav
 │   └── work-type.ts          # أسماء الـ WorkType للعرض
 ├── assets/fonts/             # Manrope TTF + OFL.txt (للـ ImageResponse بس)
@@ -101,7 +105,7 @@ my-portifolio/
 │   ├── contact.ts            # الـ Social Links (مفيش إيميل ولا تليفون)
 │   ├── types.ts              # الـ TypeScript Types لكل البيانات
 │   └── images/               # صور المشاريع والصورة الشخصية
-├── public/                   # Favicon وأي Static Files
+├── public/                   # أي Static Files (الـ Icons بتتعمل من app/)
 ├── docs/
 │   ├── portfolio.md          # الملف ده
 │   ├── who-am-i.md           # بياناتي الشخصية: مصدر محتوى data/
@@ -126,6 +130,8 @@ my-portifolio/
 - الـ Dynamic Pages بتقرا `params` جوه `<Suspense>` (مش في الـ Page نفسها)، عشان كل الـ Slugs يشتركوا في Shell واحد بيتعمله Prefetch.
 - مع Cache Components، `notFound()` جوه صفحة بترجع 200 + `noindex` في الـ Production، لأن الـ Shell بيبدأ الـ Stream. عشان كده `proxy.ts` بيشيك على الـ Slug الأول ويرجع 404 حقيقي (Task 08). أي Dynamic Route جديد لازم يتضاف له.
 - الـ Image Routes (`opengraph-image`) اللي بتقرا ملفات بتقراها من Helper عليه `"use cache"`، عشان تفضل Prerendered.
+- Tailwind 4 بيحط `hover:` جوه `@media (hover: hover)` لوحده، فالـ Hover مبيلزقش بعد الـ Tap على الموبايل ومش محتاجين `[@media(hover:hover)]:` (Task 10).
+- أي Link أو Button لوحده (مش جوه نص) أقل حاجة `min-h-11` (44px) عشان الـ Touch Target (Task 10).
 - الـ Primitives بتستخدم Logical Properties (`ps-*` / `pe-*` / `ms-*` / `me-*`) بدل `pl-*` / `pr-*`، عشان لو ضفنا عربي بعدين يبقى الـ RTL سهل.
 
 ---
@@ -351,12 +357,12 @@ type Contact = {
 
 ### Phase 8: SEO و Polish
 
-- [ ] `sitemap.ts` و `robots.ts`
-- [ ] Open Graph Image للموقع
-- [ ] Favicon و App Icons
-- [ ] مراجعة الـ Responsive على كل الأحجام
-- [ ] مراجعة الـ Accessibility (Keyboard، Contrast، Alt Text)
-- [ ] Lighthouse Audit وتحسين النتايج
+- [x] `sitemap.ts` و `robots.ts`
+- [x] Open Graph Image للموقع
+- [x] Favicon و App Icons
+- [x] مراجعة الـ Responsive على كل الأحجام
+- [x] مراجعة الـ Accessibility (Keyboard، Contrast، Alt Text)
+- [x] Lighthouse Audit وتحسين النتايج
 
 ### Phase 9: Launch
 

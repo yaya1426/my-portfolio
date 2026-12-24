@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   },
   description: profile.shortIntro,
   openGraph: { type: "website", siteName: profile.name, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

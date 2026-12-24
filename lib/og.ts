@@ -22,6 +22,14 @@ async function readFont(file: string): Promise<ArrayBuffer> {
   return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
 }
 
+// Same caching reason as readFont. Returned as a data URL, which <img> in ImageResponse accepts.
+export async function loadOgAvatar(): Promise<string> {
+  "use cache";
+  cacheLife("max");
+  const data = await readFile(join(process.cwd(), "data/images/yahya.jpeg"), "base64");
+  return `data:image/jpeg;base64,${data}`;
+}
+
 export async function loadOgFonts() {
   const [bold, extraBold] = await Promise.all([
     readFont("Manrope-Bold.ttf"),

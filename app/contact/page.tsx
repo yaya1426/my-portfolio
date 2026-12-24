@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const linkClasses =
-  "flex items-center gap-3 rounded-neu px-3 py-2 font-semibold transition-shadow duration-200 " +
+  "flex min-h-11 items-center gap-3 rounded-neu px-3 py-2 font-semibold transition-shadow duration-200 " +
   "hover:shadow-raised-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function ContactPage() {
