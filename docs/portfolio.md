@@ -75,12 +75,13 @@ my-portifolio/
 │   ├── sitemap.ts
 │   └── robots.ts
 ├── components/               # كل الـ Components (Server و Client)
-│   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge...
-│   ├── layout/               # Navbar, Footer, ThemeToggle, theme-script.ts
+│   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge, SocialIcon (+ Menu/Close)...
+│   ├── layout/               # Navbar, NavLink, MobileMenu, Footer, ThemeToggle, theme-script.ts
 │   └── sections/             # Hero, SkillsSection, ExperienceSection, ProjectCard...
 ├── lib/                      # Helpers عامة مش Components
 │   ├── cn.ts                 # دمج الـ className
-│   └── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
+│   ├── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
+│   └── site.ts               # siteConfig: الاسم، الـ URL، الـ Nav
 ├── data/                     # مصدر كل البيانات (Single Source of Truth)
 │   ├── profile.ts            # الاسم، الـ Title، الـ Bio، الصورة، الـ Stats
 │   ├── skills.ts
@@ -110,6 +111,8 @@ my-portifolio/
 - `docs/who-am-i.md` هو المصدر الوحيد للبيانات الشخصية. ملفات `data/` بتتبني منه، وأي تعديل في المحتوى يحصل فيه الأول وبعدين في `data/`.
 - ممنوع نخترع أي تاريخ أو رقم أو شركة أو Link مش مكتوب في `docs/who-am-i.md`، وأي حاجة مكتوب عليها TODO نسأل عليها.
 - الـ Helpers العامة (زي `cn` لدمج الـ `className`) في `lib/`.
+- الإعدادات العامة للموقع (الاسم، الـ URL، الـ Nav) في `lib/site.ts`، و `app/layout.tsx` هو اللي بيبعتها لـ `Navbar` و `Footer` كـ Props.
+- الـ Links الخارجية اللي شكلها Button بتستخدم `<a>` مع `neuButtonClasses()` من `NeuButton.tsx`، بدل `NeuButton href` (اللي بيستخدم `next/link`).
 - الـ Primitives بتستخدم Logical Properties (`ps-*` / `pe-*` / `ms-*` / `me-*`) بدل `pl-*` / `pr-*`، عشان لو ضفنا عربي بعدين يبقى الـ RTL سهل.
 
 ---
@@ -291,10 +294,10 @@ type Contact = {
 
 ### Phase 3: Layout
 
-- [ ] `app/layout.tsx`: Fonts، Theme، Metadata الأساسية
-- [ ] `Navbar` (Responsive + Mobile Menu + ThemeToggle + Active Link)
-- [ ] `Footer` (Social Links + Copyright)
-- [ ] `not-found.tsx`
+- [x] `app/layout.tsx`: Fonts، Theme، Metadata الأساسية
+- [x] `Navbar` (Responsive + Mobile Menu + ThemeToggle + Active Link)
+- [x] `Footer` (Social Links + Copyright)
+- [x] `not-found.tsx`
 
 ### Phase 4: Home Page (`/`)
 

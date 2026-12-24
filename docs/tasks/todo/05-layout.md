@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/05-layout` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | الـ Navbar والـ Footer والـ 404 جاهزين، والـ Lint والـ Build عدّوا |
 
 ## What is the problem?
 
@@ -125,19 +126,57 @@ Server Component بياخد `icon: Social["icon"]` ويرجع Inline SVG (Linked
 
 ### 9. التحقق (Definition of Done)
 
-- [ ] الـ Navbar والـ Footer ظاهرين في `/` وفي صفحة 404 (`/missing`)
-- [ ] الـ Active Link بيتغير مع الـ Navigation، وعليه `aria-current="page"`
-- [ ] على شاشة أصغر من `md` الـ Links بتستخبى ويظهر زرار الـ Menu، والـ Menu بيفتح ويقفل بالماوس وبالـ Keyboard (`Enter` و `Escape`)، وبيقفل بعد الضغط على Link
-- [ ] الـ `ThemeToggle` في الـ Navbar وشغال، ومش موجود في صفحة الـ Preview تاني
-- [ ] الـ Skip Link بيظهر مع أول `Tab` وبيودّي على `#main`
-- [ ] الـ Social Links بتفتح في Tab جديدة، وكل واحد ليه `aria-label`
-- [ ] سنة الـ Copyright صح، ومفيش Blocking Prerender Insight في الـ Dev Overlay
-- [ ] الـ `<title>` في `/` بيطلع الـ Default، وفي `/missing` بيطلع `Not found — Yahya ElAraby`
-- [ ] `NavLink` و `MobileMenu` و `ThemeToggle` هما بس الـ Client Components، و `Navbar` و `Footer` Server
-- [ ] كل Interactive Element ليه Focus State واضح في الـ Theme الاتنين
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors، و `/` لسه `○ (Static)` أو `◐ (Partial Prerender)`
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+- [x] الـ Navbar والـ Footer ظاهرين في `/` وفي صفحة 404 (`/missing`)
+- [x] الـ Active Link بيتغير مع الـ Navigation، وعليه `aria-current="page"`
+- [ ] على شاشة أصغر من `md` الـ Links بتستخبى ويظهر زرار الـ Menu، والـ Menu بيفتح ويقفل بالماوس وبالـ Keyboard (`Enter` و `Escape`)، وبيقفل بعد الضغط على Link (كله اتجرب ما عدا `Enter`، شوف الـ Implementation Notes)
+- [x] الـ `ThemeToggle` في الـ Navbar وشغال، ومش موجود في صفحة الـ Preview تاني
+- [x] الـ Skip Link بيظهر مع أول `Tab` وبيودّي على `#main`
+- [x] الـ Social Links بتفتح في Tab جديدة، وكل واحد ليه `aria-label`
+- [x] سنة الـ Copyright صح، ومفيش Blocking Prerender Insight في الـ Dev Overlay
+- [x] الـ `<title>` في `/` بيطلع الـ Default، وفي `/missing` بيطلع `Not found — Yahya ElAraby`
+- [x] `NavLink` و `MobileMenu` و `ThemeToggle` هما بس الـ Client Components، و `Navbar` و `Footer` Server
+- [ ] كل Interactive Element ليه Focus State واضح في الـ Theme الاتنين (كل الـ Elements عليها `focus-visible:outline-accent`، بس اتشاف بالعين في الـ Skip Link بس في الـ Dark)
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors، و `/` لسه `○ (Static)` أو `◐ (Partial Prerender)`
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+
+## Implementation Notes
+
+**اللي اتعمل (Next.js 16.5.3، React 19.3.1، Tailwind 4.3.3):**
+
+- `lib/site.ts`: `siteConfig` (الاسم، الـ URL من `NEXT_PUBLIC_SITE_URL` ← `NEXT_PUBLIC_VERCEL_URL` ← `localhost`، والـ Nav) + Type `NavItem`.
+- `app/layout.tsx`: `metadataBase` و `title.template` و `description` و `openGraph`. الـ Body: Skip Link ← `Navbar` ← `<main id="main" tabIndex={-1}>` ← `Footer`. الـ Layout هو اللي بيقرا `profile` و `contact` و `siteConfig` ويبعتهم Props.
+- `components/layout/Navbar.tsx` (Server): `<header>` Sticky + `<nav aria-label="Main">`، والـ Logo (الاسم من `md`، و `YE` في دايرة تحت `md`)، والـ Links، و `ThemeToggle`، و `MobileMenu`.
+- `components/layout/NavLink.tsx` (Client): `usePathname()` + `aria-current="page"` + `shadow-inset text-accent`. `/` Exact، والباقي `pathname === href || startsWith(href + "/")`.
+- `components/layout/MobileMenu.tsx` (Client): الـ State هو الـ Pathname اللي الـ Menu اتفتح عليه (`openOn`)، فأي Navigation بتقفله من غير `useEffect`. `Escape` بيقفل ويرجّع الـ Focus للزرار، والضغط على Link بيقفل. الـ Panel بـ `hidden` و `aria-controls` و `aria-expanded`.
+- `components/layout/Footer.tsx` (Server، Async): الـ Socials كـ `<a target="_blank" rel="noopener noreferrer" aria-label>` بنفس شكل `NeuButton size="icon"`، والسنة من `getCurrentYear()` عليها `"use cache"` + `cacheLife("max")` (`messages/blocking-prerender-current-time.md`).
+- `components/ui/SocialIcon.tsx`: `SocialIcon` (4 أيقونات Fill) + `MenuIcon` و `CloseIcon` (Stroke)، كلهم `aria-hidden`.
+- `app/not-found.tsx`: `h1` + جملة + زرارين (`/` و `/projects`)، و `metadata.title = "Not found"`.
+- صفحة الـ Preview: اتشال منها الـ `<main>` والـ `ThemeToggle`.
+
+**التحقق:**
+
+- `npm run lint` و `npm run build` عدّوا. الـ Routes `○ /` و `○ /_not-found`، والاتنين بقى عليهم `Revalidate 30d / Expire 1y`، وده تأثير `cacheLife("max")` بتاع سنة الـ Copyright.
+- `npm run dev`: `/` = 200، و `/missing` و `/projects` = 404 جوه الـ Layout. مفيش Errors في الـ Terminal، ومفيش Issues في الـ Dev Overlay.
+- في الـ Browser (عرض 380px):
+  - الـ Menu بيفتح بالماوس، و `Escape` بيقفله ويرجّع الـ Focus، والضغط على Work بيقفله وبيودّي على `/projects` و Work بتبقى `aria-current`.
+  - الـ ThemeToggle بيغيّر لـ Dark ويحفظ في `localStorage`، والـ Theme بيفضل بعد الـ Reload.
+  - الـ Skip Link بيودّي على `#main` والـ Focus بيروح لـ `<main>`.
+  - على 1280px: الـ Links والاسم ظاهرين، وزرار الـ Menu مستخبي.
+- مش متجرب: `Enter` على زرار الـ Menu. أداة الـ Browser بتبعت Keyboard Events صناعية، والـ Browser مش بيحولها لـ Click. الزرار `<button>` Native بـ `onClick`، فالـ Keyboard الحقيقي بيفتحه. ومظهر الـ `:focus` الطبيعي (من غير `forcePseudoState`) مش متجرب لأن الـ Tab مكانش واخد Focus.
+
+**الفروقات عن الـ How:**
+
+- `NeuButton`: اتضاف `neuButtonClasses()` عشان الـ Footer يستخدم `<a>` للـ Links الخارجية بنفس الشكل (`next/link` للـ Links الداخلية بس، best-practices §5). وكمان `ButtonProps` بقى `ComponentProps<"button">` عشان `ref` يعدي (React 19) لـ `MobileMenu`.
+- `Navbar` بياخد `name` و `items` Props من الـ Layout بدل ما يعمل Import لـ `siteConfig`، عشان يمشي على قاعدة "الـ Components بتاخد البيانات Props".
+- السنة في Function `getCurrentYear()` جوه `Footer.tsx` (الـ Pattern اللي في الـ Doc) بدل Component منفصل، و `Footer` بقى Async.
+- `metadata.title` اتشال من صفحة الـ Preview عشان `/` يطلع الـ Default Title (Definition of Done).
+- Bug اتصلح وقت التحقق: `focus:not-sr-only` بيصفّر الـ `padding`، فالـ Padding بتاع الـ Skip Link بقى `focus:px-4 focus:py-2`.
+
+**الملفات:**
+
+- اتضافت: `lib/site.ts`، و `components/layout/{Navbar,NavLink,MobileMenu,Footer}.tsx`، و `components/ui/SocialIcon.tsx`، و `app/not-found.tsx`
+- اتعدلت: `app/layout.tsx`، و `app/page.tsx`، و `components/ui/NeuButton.tsx`، و `docs/portfolio.md` (section 4 + Phase 3)
 
 ## Open questions / Notes
 
