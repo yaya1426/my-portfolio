@@ -8,12 +8,12 @@
 | --- | --- |
 | **Status** | 🟣 Implemented |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Not Reviewed |
+| **Code Review** | ✅ Approved |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Reviewed On** | — |
+| **Reviewed On** | 2026-12-24 |
 | **Merged On** | — |
 | **Branch** | `task/08-project-details` |
 
@@ -24,6 +24,7 @@
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ 13 صفحة + OG Images + `proxy.ts` للـ 404 |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
 
 ## What is the problem?
 
@@ -163,6 +164,22 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 - `assets/fonts/` (جديد): `Manrope-Bold.ttf` و `Manrope-ExtraBold.ttf` (Static TTF من Google Fonts، لأن `ImageResponse` مبيقراش woff2 أو Variable Fonts) و `OFL.txt`.
 - `proxy.ts` (جديد، مش في الـ How): مع Cache Components، `notFound()` في الصفحة كانت بترجع **200 + `noindex`** في الـ Production (`next start`)، لأن الـ Shell بيبدأ الـ Stream قبل الـ Check (`app/api-reference/file-conventions/loading.md` → Status codes). الـ Proxy بيشيك على `/projects/:slug` بـ `getWorkBySlug` ولو مش موجود بيعمل Rewrite لـ `/404`، فبيرجع 404 حقيقي ومعاه `not-found.tsx`. اتأكدنا إن الـ Client Navigation (Card ← Details ← Next) شغالة من غير Full Reload.
 - `docs/portfolio.md`: section 4 (الـ Tree + 3 قرارات جديدة) و Phase 6.
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ✅ Approved
+**Fix rounds:** 0
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `/` ○، `/projects` ○، `/projects/[slug]` ◐ Shell + 13 Path ○، `/projects/[slug]/opengraph-image` ● × 13، `ƒ Proxy`)
+- `npm run dev`: ✅ (الـ 13 Slug بـ 200، `/projects/missing` بـ 404، الـ OG Image بـ 200، `h1` واحد، `og:title` و `og:image` صح، ومفيش Errors أو Hydration Warnings أو Insights في الـ Terminal)
+
+### Findings
+- 🟡 `components/sections/WorkDetails.tsx:69`: الـ `titleAr` عليه `dir="rtl"` مع `text-start`، فبيتحاذى يمين. على الموبايل شكله كويس لأن الـ `h1` مالي العرض، بس على الشاشات العريضة (`max-w-3xl`) العنوان العربي بيبعد عن الـ `h1` القصير. ممكن `text-left` يخليه تحت العنوان الإنجليزي مباشرةً.
+- 🟡 `app/projects/[slug]/opengraph-image.tsx:11`: الـ `alt` ثابت (`Work by Yahya ElAraby`) لكل الصور. `generateImageMetadata` أو `alt` فيه الـ `title` هيبقى أوضح للـ Screen Readers في الـ Previews (`app/api-reference/file-conventions/metadata/opengraph-image.md`).
+- 🟢 `proxy.ts:9`: الـ Rewrite لـ `/404` معتمد إن مفيش Route بالاسم ده. لو اتعمل Route `/404` في يوم، الـ 404 هيبوظ. ممكن Comment أو Constant.
+- 🟢 `proxy.ts:2`: الـ Proxy بيعمل Import لـ `data/work.ts` (البيانات كلها في الـ Proxy Bundle). مقبول لأنها TS خفيفة من غير صور، بس لو `data/` اتضاف لها Static Image Imports في الـ Work، يستاهل نعمل List بالـ Slugs بس.
 
 ## Open questions / Notes
 
