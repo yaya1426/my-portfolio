@@ -6,15 +6,15 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟣 Implemented |
+| **Status** | 🟢 Done |
 | **Implemented** | ✅ Yes |
 | **Code Review** | ✅ Approved |
-| **Merged** | ❌ No |
+| **Merged** | ✅ Yes |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
 | **Reviewed On** | 2026-12-24 |
-| **Merged On** | — |
+| **Merged On** | 2026-12-24 |
 | **Branch** | `task/09-contact-page` |
 
 ### Status History
@@ -25,6 +25,7 @@
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الصفحة والفورم والـ Action جاهزين؛ تجربة الإيميل الحقيقي قبل الـ Finalize |
 | 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
+| 2026-12-24 | 🟢 Done | اتعملها Merge على main واتنقلت لـ done/ (تجربة الإيميل الحقيقي اتنقلت لـ Task 11) |
 
 ## What is the problem?
 
@@ -149,9 +150,9 @@ export function ContactForm({ action }: { action: (s: ContactState, f: FormData)
 
 - [x] `/contact` بترجع 200 وبتعرض الـ Socials من `data/contact.ts`، ومفيش إيميل أو تليفون فاضي ظاهر
 - [x] الفورم الفاضي أو بإيميل غلط أو من غير Reason بيرجع Errors تحت الحقول الصح، والقيم (ومعاها الـ Reason) مبتتمسحش
-- [ ] الـ Reason بيظهر في الـ Subject بتاع الإيميل، وقيمة Reason مش من الـ 4 (من الـ DevTools) بترجع Error. **الجزء التاني اتأكد** (`hacker` بترجع "Please choose a reason.")، والـ Subject هيتأكد مع تجربة الإيميل الحقيقي.
+- [ ] الـ Reason بيظهر في الـ Subject بتاع الإيميل، وقيمة Reason مش من الـ 4 (من الـ DevTools) بترجع Error. **الجزء التاني اتأكد** (`hacker` بترجع "Please choose a reason.")، والـ Subject اتنقل لـ Task 11.
 - [x] الـ Validation شغال على السيرفر حتى لو شلنا `required` من الـ DevTools (ومعاه `noValidate`)
-- [ ] رسالة حقيقية بتوصل على `CONTACT_TO_EMAIL`، و Reply عليها بيروح لإيميل اللي بعت. **مستني الـ Resend Key الحقيقي** في `.env.local`، والتجربة قبل الـ Finalize.
+- [ ] رسالة حقيقية بتوصل على `CONTACT_TO_EMAIL`، و Reply عليها بيروح لإيميل اللي بعت. **اتنقل لـ Task 11** (التجربة على الـ Live Site).
 - [x] لو الـ Honeypot مليان، الفورم بيقول Success ومفيش إيميل بيتبعت (مفيش أي محاولة إرسال في الـ Server Log)
 - [x] لو الـ API Key غلط، بتظهر رسالة Error عامة بتشاور على LinkedIn، ومفيش تفاصيل داخلية في الـ Response (الـ 401 بيتسجل في الـ Server Log بس)
 - [x] الزرار بيبقى `Sending…` و Disabled وقت الإرسال
@@ -186,7 +187,7 @@ export function ContactForm({ action }: { action: (s: ContactState, f: FormData)
   - اتعملت في الـ Browser على `npm run dev`.
   - الـ Wrong Key اتجرب بـ `.env.local` مؤقت (`re_invalid_test_key`) واتمسح بعدها.
   - الـ Search في `.next/static` على `RESEND` و `api.resend.com` والـ Key المؤقت ملقاش حاجة.
-- **فاضل:** تجربة إرسال حقيقية بالـ Resend Key (البند ده والـ Subject مش متعلّم عليهم). القرار إنها تتعمل قبل `finalize-task`.
+- **فاضل:** تجربة إرسال حقيقية بالـ Resend Key (البند ده والـ Subject مش متعلّم عليهم). اتنقلت لـ Task 11 وقت الـ Finalize.
 
 ## Code Review
 
@@ -203,7 +204,7 @@ export function ContactForm({ action }: { action: (s: ContactState, f: FormData)
 - 🟡 `components/sections/ContactForm.tsx:41`: لما فيه Field Errors، الـ Focus بيفضل على زرار الإرسال. نقل الـ Focus لأول حقل غلط بيسهّل التصليح بالـ Keyboard وقارئ الشاشة.
 - 🟢 `app/contact/actions.ts:56`: الـ `!` على `reasonLabel` مضمون بعد الـ Validation، بس ممكن الـ `validate` يرجع الـ Reason المتحقق منه بدل البحث مرتين.
 - 🟢 `components/sections/ContactForm.tsx:31`: بعد الـ Success مفيش طريقة تبعت رسالة تانية من غير Reload. مش مطلوب في الـ Task.
-- ℹ️ تجربة الإيميل الحقيقي (والـ Subject) لسه مستنية الـ Resend Key، حسب الـ Decision. لازم تتعمل قبل `finalize-task`.
+- ℹ️ تجربة الإيميل الحقيقي (والـ Subject) اتنقلت لـ Task 11 وقت الـ Finalize.
 
 ## Open questions / Notes
 
@@ -212,5 +213,5 @@ export function ContactForm({ action }: { action: (s: ContactState, f: FormData)
 - **الإيميل اللي بيبعت (`CONTACT_FROM_EMAIL`):** **Decision:** `onboarding@resend.dev` مؤقتاً، ويتغير لإيميل على الـ Domain النهائي في Task 11.
 - **حقل "Reason":** **Decision:** نضيفه كـ Radio Buttons (Hiring / Freelance / Consultation / Other) جوه `ContactForm`، ومفيش `NeuSelect` جديد. الـ Reason بيظهر في الـ Subject.
 - **Rate Limiting:** **Decision:** الـ Honeypot بس دلوقتي، ونضيف Cloudflare Turnstile بعدين لو جالنا Spam.
-- **تجربة الإيميل الحقيقي:** **Decision:** تتأجل لحد ما الـ Resend Key يتحط في `.env.local`، وتتعمل قبل `finalize-task` (اتسأل أثناء التنفيذ).
+- **تجربة الإيميل الحقيقي:** **Decision:** اتأجلت لـ Task 11 (Launch)، واتضافت للـ Definition of Done بتاعها (رسالة على الـ Live Site + الـ Subject + الـ Reply). اتسأل وقت الـ Finalize، لأن `.env.local` لسه مش موجود.
 - **Notes:** مفيش إيميل عام، فالفورم هو الطريقة الوحيدة المباشرة للتواصل غير LinkedIn. لازم يتجرب برسالة حقيقية قبل الـ Merge.

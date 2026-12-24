@@ -347,7 +347,7 @@ type Contact = {
 - [x] Contact Form بـ `NeuInput` و `NeuTextarea` و Reason (Radio Buttons)
 - [x] Server Action + Validation + Honeypot
 - [x] حالات الـ Loading والـ Success والـ Error (`useActionState`)
-- [x] ربط الفورم بـ Resend (الكود جاهز، والتجربة برسالة حقيقية قبل الـ Finalize)
+- [x] ربط الفورم بـ Resend (الكود جاهز، والتجربة برسالة حقيقية في Task 11)
 
 ### Phase 8: SEO و Polish
 
