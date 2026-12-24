@@ -17,11 +17,15 @@
 | الصفحة | الـ Route | المحتوى |
 | --- | --- | --- |
 | Home | `/` | Intro قصير + Skills + Experience + Animations وألوان وأشكال |
-| Projects | `/projects` | كل المشاريع والخبرات (Projects / Experience / Consultation) |
-| Project Details | `/projects/[slug]` | صفحة واحدة لكل مشروع أو Experience أو Consultation بالتفصيل |
-| Contact | `/contact` | فورم Contact + الإيميل + رقم التليفون + Social Links |
+| Work | `/projects` | كل المشاريع والخبرات (Projects / Experience / Consultation) |
+| Work Details | `/projects/[slug]` | صفحة واحدة لكل مشروع أو Experience أو Consultation بالتفصيل |
+| Contact | `/contact` | فورم Contact + Social Links |
 
-**قرار:** كل المشاريع والخبرات والـ Consultations هتتعرض في نفس الـ Data Model، وبيفرّق بينهم حقل `type` (`project` | `experience` | `consultation`). كده صفحة `/projects` تقدر تعمل Filter عليهم، وصفحة التفاصيل تبقى Template واحد.
+**قرارات:**
+
+- كل المشاريع والخبرات والـ Consultations هتتعرض في نفس الـ Data Model، وبيفرّق بينهم حقل `type` (`project` | `experience` | `consultation`). كده صفحة `/projects` تقدر تعمل Filter عليهم، وصفحة التفاصيل تبقى Template واحد.
+- الصفحة اسمها **Work** في الـ Nav والـ `h1` والـ `title`، والـ Route بيفضل `/projects` (Task 07).
+- مفيش إيميل عام ولا رقم تليفون على الموقع. التواصل بيبقى بالـ Contact Form والـ Socials بس (Task 04).
 
 ---
 
@@ -106,9 +110,16 @@ my-portifolio/
 
 ---
 
-## 5. الـ Data Models (مبدئي)
+## 5. الـ Data Models
+
+اتقفلت في Task 04، و `data/types.ts` لازم يبقى مطابق لها:
 
 ```ts
+type Stat = {
+  value: string;          // "12+"
+  label: string;          // "years of experience"
+};
+
 type Profile = {
   name: string;
   title: string;
@@ -116,36 +127,55 @@ type Profile = {
   bio: string;
   avatar: StaticImageData;
   location?: string;
+  stats: Stat[];          // الـ Stats Strip في الـ Hero
 };
+
+type SkillCategory = "backend" | "frontend" | "tools" | "architecture" | "soft";
 
 type Skill = {
   name: string;
-  category: "frontend" | "backend" | "tools" | "soft";
-  level?: 1 | 2 | 3 | 4 | 5;
+  category: SkillCategory;
 };
+
+type WorkType = "project" | "experience" | "consultation";
+
+type YearMonth = `${number}-${number}`; // "YYYY-MM"
 
 type Work = {
   slug: string;
-  type: "project" | "experience" | "consultation";
-  title: string;
-  company?: string;
+  type: WorkType;
+  title: string;          // اسم الشركة أو المشروع
+  titleAr?: string;       // الاسم العربي، بيتعرض بـ lang="ar" dir="rtl"
+  client?: string;        // زي Truepill في Andela
   role?: string;
-  period: { from: string; to?: string };
+  period: { from: YearMonth; to?: YearMonth; note?: string }; // to فاضي = Present
   summary: string;        // للـ Card
-  description: string;    // لصفحة التفاصيل
+  description?: string;   // لصفحة التفاصيل، ولو فاضي بنعرض الـ summary
   highlights: string[];
-  techStack: string[];
-  images?: StaticImageData[];
-  links?: { live?: string; repo?: string; caseStudy?: string };
+  techStack?: string[];
+  images?: { src: StaticImageData; alt: string }[];
+  links?: { label: string; url: string }[];
   featured?: boolean;     // يظهر في الـ Home
 };
 
+type Social = {
+  label: string;
+  url: string;
+  icon: "linkedin" | "youtube" | "github" | "website";
+};
+
 type Contact = {
-  email: string;
-  phone: string;
-  socials: { label: string; url: string; icon: string }[];
+  email?: string;         // فاضي: مفيش إيميل عام
+  phone?: string;         // فاضي: مفيش تليفون
+  socials: Social[];
 };
 ```
+
+**قرارات:**
+
+- مفيش `Skill.level`، لأن `docs/who-am-i.md` مفيهوش Levels.
+- مفيش `Work.company`، و `title` هو اسم الشركة أو المشروع.
+- مفيش صور مشاريع دلوقتي، فكل الـ UI لازم يشتغل من غير `images`.
 
 ---
 
@@ -171,8 +201,9 @@ type Contact = {
 
 ### الـ Animations
 
-- CSS Transitions و Keyframes الأول (Hover، Press، Fade-in، Floating Shapes في الخلفية).
-- Scroll Reveal بـ `IntersectionObserver` جوه Client Component صغير.
+- **قرار:** CSS بس، ومن غير مكتبة Animation زي `motion` (Task 06).
+- CSS Transitions و Keyframes (Hover، Press، Fade-in، Floating Shapes في الخلفية).
+- Scroll Reveal بـ `IntersectionObserver` جوه Client Component صغير، والمحتوى بيفضل ظاهر لو الـ JS مقفول.
 - لازم نحترم `prefers-reduced-motion`.
 
 ### Accessibility (مهم مع الـ Neumorphism)
@@ -187,8 +218,11 @@ type Contact = {
 
 - الفورم بيتبعت بـ Server Action في `app/contact/actions.ts`.
 - Validation على السيرفر (والـ Client كمان للـ UX).
-- حماية بسيطة من الـ Spam: Honeypot Field.
-- **مفتوح:** إزاي الرسالة توصل لي. الاختيارات: Email Service زي Resend، أو `mailto:` بس كبداية.
+- الحقول: Name، Email، Reason (Hiring / Freelance / Consultation / Other)، Message.
+- حماية بسيطة من الـ Spam: Honeypot Field بس، و Cloudflare Turnstile بعدين لو جالنا Spam.
+- **قرار:** الرسايل بتوصل بـ Resend عن طريق `fetch` على الـ REST API، من غير SDK (Task 09).
+- الإيميل اللي بيستقبل (`CONTACT_TO_EMAIL`) خاص، وفي الـ Env Variables بس. الإيميل اللي بيبعت `onboarding@resend.dev` لحد ما الـ Domain يتعمله Verify في Task 11.
+- الفورم هو الطريقة الوحيدة المباشرة للتواصل (مفيش إيميل عام)، فلازم يتجرب برسالة حقيقية.
 
 ---
 
@@ -205,10 +239,14 @@ type Contact = {
 
 - [x] لغة الموقع: **English بس** دلوقتي، والـ Primitives بـ Logical Properties عشان الـ RTL بعدين (Task 02).
 - [x] Tailwind ولا CSS Modules: **Tailwind** مع الـ Tokens في CSS Variables (Task 02).
-- [ ] هل نحتاج مكتبة Animation (زي Motion) ولا الـ CSS كفاية؟
-- [ ] وسيلة استقبال رسايل الـ Contact Form.
-- [ ] الـ Hosting: Vercel (الأنسب لـ Next) ولا حاجة تانية؟
-- [ ] الـ Domain.
+- [x] مكتبة Animation: **لأ**، CSS Keyframes + `IntersectionObserver` بس (Task 06).
+- [x] وسيلة استقبال رسايل الـ Contact Form: **Resend** بـ `fetch` على الـ REST API (Task 09).
+- [x] الـ Hosting: **Vercel**، بنبدأ بالـ Hobby وننقل لـ Pro لو الاستخدام بقى تجاري (Task 11).
+- [ ] الـ Domain: يتحسم في أول Task 11. الـ Primary من غير `www`، و `www` بيعمل Redirect.
+- [x] الـ Git Host: **GitHub** (`yaya1426`) **Public** (Task 11).
+- [x] Analytics: **مفيش** دلوقتي (Task 11).
+- [x] الأيقونات: **Inline SVG**، من غير مكتبة (Task 05).
+- [x] الـ Favicon والـ Logo على الموبايل: الحروف الأولى **`YE`** (Tasks 05 و 10).
 - [x] الـ Accent Colors النهائية: **Orange** لون واحد، `#b93f0b` (Light) و `#f97316` (Dark) (Task 02).
 - [x] الخطوط: **Manrope** + **JetBrains Mono** (Task 02).
 
@@ -241,9 +279,9 @@ type Contact = {
 - [ ] `data/profile.ts`: الاسم، الـ Title، الـ Intro، الـ Bio، الصورة
 - [ ] `data/skills.ts`
 - [ ] `data/experience.ts` و `data/projects.ts`
-- [ ] `data/contact.ts`: الإيميل، التليفون، الـ Social Links
+- [ ] `data/contact.ts`: الـ Social Links (مفيش إيميل ولا تليفون)
 - [ ] Helper Functions: `getAllWork()`, `getWorkBySlug()`, `getFeaturedWork()`
-- [ ] إضافة الصور في `data/images/`
+- [ ] صور المشاريع: مفيش دلوقتي، وتتضاف بعدين في `data/images/`
 
 ### Phase 3: Layout
 
@@ -254,7 +292,8 @@ type Contact = {
 
 ### Phase 4: Home Page (`/`)
 
-- [ ] `Hero`: Intro سريع + CTA (Projects / Contact)
+- [ ] `Hero`: Intro سريع + CTA (Work / Contact) + Stats Strip
+- [ ] `AboutSection` (الـ Bio)
 - [ ] Animated Background Shapes
 - [ ] `SkillsSection`
 - [ ] `ExperienceSection` (Timeline)
@@ -273,14 +312,14 @@ type Contact = {
 - [ ] `generateStaticParams` لكل الـ Slugs
 - [ ] `generateMetadata` لكل مشروع
 - [ ] Layout الصفحة: Header، الـ Role والـ Period، الوصف، الـ Highlights، الـ Tech Stack، الصور، الـ Links
-- [ ] Navigation للمشروع اللي قبله واللي بعده
+- [ ] Navigation للعنصر اللي قبله واللي بعده من نفس الـ `type`
 - [ ] `notFound()` لو الـ Slug مش موجود
 - [ ] `opengraph-image.tsx` لكل مشروع
 
 ### Phase 7: Contact Page (`/contact`)
 
-- [ ] بيانات التواصل (Email، Phone، Socials) من `data/contact.ts`
-- [ ] Contact Form بـ `NeuInput` و `NeuTextarea`
+- [ ] بيانات التواصل (الـ Socials) من `data/contact.ts`
+- [ ] Contact Form بـ `NeuInput` و `NeuTextarea` و Reason (Radio Buttons)
 - [ ] Server Action + Validation + Honeypot
 - [ ] حالات الـ Loading والـ Success والـ Error (`useActionState`)
 - [ ] ربط الفورم بوسيلة الإرسال اللي هنختارها

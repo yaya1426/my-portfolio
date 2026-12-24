@@ -1,0 +1,169 @@
+# Task 09: Contact Page
+
+> Phase 7 في `docs/portfolio.md`
+
+## Status
+
+| البند | القيمة |
+| --- | --- |
+| **Status** | 🟡 To Do |
+| **Implemented** | ❌ No |
+| **Code Review** | ❌ Not Reviewed |
+| **Merged** | ❌ No |
+| **Created** | 2026-12-24 |
+| **Started** | — |
+| **Implemented On** | — |
+| **Reviewed On** | — |
+| **Merged On** | — |
+| **Branch** | `task/09-contact-page` |
+
+### Status History
+
+| التاريخ | الحالة | ملاحظات |
+| --- | --- | --- |
+| 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
+
+## What is the problem?
+
+مفيش Route اسمه `/contact`، والـ Navbar والـ Hero (Get in touch) بيشاوروا عليه. محتاجين صفحة فيها:
+
+- بيانات التواصل من `data/contact.ts`: الـ Socials بس (اتقرر في Task 04 إن مفيش إيميل عام ولا تليفون).
+- Contact Form بـ `NeuInput` و `NeuTextarea`.
+- Server Action في `app/contact/actions.ts` فيه Validation و Honeypot.
+- حالات الـ Loading والـ Success والـ Error بـ `useActionState`.
+- ربط الفورم بوسيلة إرسال حقيقية. ده لسه قرار مفتوح في section 7 و section 9 في `docs/portfolio.md`.
+
+## Why is it a problem?
+
+- الهدف الأساسي من الموقع إن العميل أو الـ Recruiter يتواصل. من غير الصفحة دي الموقع بيعرض الشغل ومفيش طريقة توصله ليا غير الـ Socials.
+- الفورم هو الحتة الوحيدة في الموقع اللي بتستقبل Input من برّه وبتشغّل كود على السيرفر. لو الـ Validation على الـ Client بس، أو الـ API Key اتسرب للـ Browser، أو مفيش حماية من الـ Spam، هتبقى ثغرة حقيقية (`docs/nextjs-best-practices.md` section 9).
+- وسيلة الإرسال لازم تتحسم قبل التنفيذ، لأنها بتحدد محتاجين Account و API Key و Env Variables ولا لأ.
+
+## How should it be achieved?
+
+### 1. الـ Branch
+
+```bash
+git checkout main
+git checkout -b task/09-contact-page
+```
+
+### 2. `app/contact/page.tsx`
+
+- Server Component، `metadata` بـ `title: "Contact"` و `description` و `alternates.canonical`.
+- Layout بعمودين على الـ Desktop:
+  - **الشمال:** `h1` (Let's work together)، سطر عن الـ 3 أسباب للتواصل (Hiring، Freelance، Consultation)، و `NeuCard` فيه الـ Socials بـ `SocialIcon` من Task 05 (بالـ Label جنب كل Icon هنا، مش Icon بس). الإيميل (`mailto:`) والتليفون (`tel:`) بيظهروا بس لو اتضافوا في `data/contact.ts` بعدين، ودلوقتي فاضيين.
+  - **اليمين:** `ContactForm`.
+- عمود واحد على الموبايل (البيانات فوق، والفورم تحت).
+
+### 3. الـ Server Action في `app/contact/actions.ts`
+
+```ts
+"use server";
+
+const REASONS = ["hiring", "freelance", "consultation", "other"] as const;
+type ContactField = "name" | "email" | "reason" | "message";
+
+export type ContactState =
+  | { status: "idle" }
+  | { status: "success" }
+  | { status: "error"; message: string; fieldErrors?: Partial<Record<ContactField, string>>; values?: Record<ContactField, string> };
+
+export async function sendContactMessage(_prev: ContactState, formData: FormData): Promise<ContactState> {
+  // 1. Honeypot: لو حقل "company" مليان، نرجع success من غير ما نبعت حاجة (البوت ميعرفش إنه اتمسك)
+  // 2. Validation: name (2–100)، email (Format)، reason (واحد من REASONS)، message (10–5000)، كله بعد trim()
+  // 3. لو فيه Errors نرجعها كـ Value مع الـ values عشان الفورم ميتمسحش
+  // 4. نبعت الرسالة عن طريق sendEmail() من lib/email.ts
+  // 5. لو الإرسال فشل: نرجع error عام ("Something went wrong. Please try again, or message me on LinkedIn.")، ومن غير تفاصيل داخلية
+}
+```
+
+- مفيش إيميل عام، فرسالة الـ Error العامة بتشاور على LinkedIn (الـ URL من `data/contact.ts`)، مش على إيميل.
+
+- الأخطاء المتوقعة بترجع كـ Values، مش `throw` (`docs/nextjs-best-practices.md` section 10).
+- الـ Validation يدوي (3 حقول بس)، من غير مكتبة.
+- الـ Server Action ده Public Endpoint، فمش بنثق في أي حاجة جاية من الـ `formData`.
+
+### 4. وسيلة الإرسال في `lib/email.ts`
+
+Resend بـ `fetch` على الـ REST API، من غير SDK:
+
+```ts
+import "server-only";
+
+export async function sendEmail(input: { name: string; email: string; reason: string; message: string }): Promise<boolean> {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.CONTACT_FROM_EMAIL,
+      to: process.env.CONTACT_TO_EMAIL,
+      reply_to: input.email,
+      subject: `Portfolio [${input.reason}]: message from ${input.name}`,
+      text: input.message,
+    }),
+  });
+  return res.ok;
+}
+```
+
+- الـ Env Variables في `.env.local` (من غير `NEXT_PUBLIC_`): `RESEND_API_KEY` و `CONTACT_TO_EMAIL` و `CONTACT_FROM_EMAIL`.
+- `CONTACT_TO_EMAIL`: Inbox خاص، موجود في `.env.local` و Vercel بس، ومش مكتوب في أي ملف في الـ Repo ولا في `docs/who-am-i.md`.
+- `CONTACT_FROM_EMAIL`: `onboarding@resend.dev` مؤقتاً، ويتغير لإيميل على الـ Domain النهائي في Task 11. ملحوظة: Resend بيسمح للـ `onboarding@resend.dev` يبعت بس لإيميل الـ Account نفسه، فـ `CONTACT_TO_EMAIL` لازم يبقى نفس إيميل حساب Resend لحد Task 11.
+- نضيف `.env.example` فيه أسماء الـ Variables من غير قيم، ونتأكد إن `.env*.local` في `.gitignore`.
+- لو `server-only` مش متسطب، `npm install server-only`، ونكتبه في `docs/portfolio.md` هو والسبب.
+- الـ `reply_to` هو إيميل الشخص، عشان الرد يبقى Reply عادي.
+
+### 5. `ContactForm` في `components/sections/ContactForm.tsx`
+
+```tsx
+"use client";
+
+export function ContactForm({ action }: { action: (s: ContactState, f: FormData) => Promise<ContactState> }) {
+  const [state, formAction, pending] = useActionState(action, { status: "idle" });
+  // ...
+}
+```
+
+- الـ Server Action بيتبعت كـ Prop اسمه `action` من الـ Page (`docs/nextjs-best-practices.md` section 3).
+- الحقول: `NeuInput` (Name، `autoComplete="name"`)، و `NeuInput` (Email، `type="email"`، `autoComplete="email"`)، و **Reason** (Radio Buttons)، و `NeuTextarea` (Message). كلهم `required` و `maxLength` للـ UX، والـ Validation الحقيقي على السيرفر.
+- الـ Reason: `<fieldset>` + `<legend>Reason</legend>` و 4 Radio Inputs (`Hiring` / `Freelance` / `Consultation` / `Other`) بـ `name="reason"`، والـ Option المختارة شكلها `shadow-inset` + `text-accent`. مفيش `NeuSelect` جديد. الـ Radio Input الحقيقي بيفضل موجود (مخفي بصرياً بس) عشان الـ Keyboard (Arrow Keys) وقارئ الشاشة، والـ Focus State واضح على الـ Label.
+- الـ Honeypot: Input اسمه `company`، مخفي بـ CSS (`sr-only` + `tabIndex={-1}` + `autoComplete="off"` + `aria-hidden="true"`)، مش `type="hidden"` (البوتات بتتجاهله).
+- الـ Errors: تحت كل حقل، مربوطة بـ `aria-describedby`، والحقل عليه `aria-invalid`.
+- الـ Loading: الزرار `disabled` ونصه `Sending…` وقت `pending`.
+- الـ Success: رسالة شكر مكان الفورم (أو فوقه) بـ `role="status"`.
+- الـ Error العام: `role="alert"`.
+- الحقول بتاخد `defaultValue` من `state.values` عشان React 19 بيعمل Reset للفورم بعد الـ Action.
+- `NeuInput` و `NeuTextarea` ممكن يحتاجوا Prop `error` عشان يعرضوا الـ Error والـ `aria-*` بنفس الشكل في الاتنين (القاعدة من Task 02: أي Override يبقى Prop).
+
+### 6. تحديث `docs/portfolio.md`
+
+- section 7 و section 9: قرار وسيلة الإرسال اتقفل وقت التخطيط، نتأكد بس إنه مطابق للي اتعمل.
+- section 4: نضيف `lib/email.ts` و `ContactForm` و `.env.example`.
+- section 10: نعلّم على بنود Phase 7.
+
+### 7. التحقق (Definition of Done)
+
+- [ ] `/contact` بترجع 200 وبتعرض الـ Socials من `data/contact.ts`، ومفيش إيميل أو تليفون فاضي ظاهر
+- [ ] الفورم الفاضي أو بإيميل غلط أو من غير Reason بيرجع Errors تحت الحقول الصح، والقيم (ومعاها الـ Reason) مبتتمسحش
+- [ ] الـ Reason بيظهر في الـ Subject بتاع الإيميل، وقيمة Reason مش من الـ 4 (من الـ DevTools) بترجع Error
+- [ ] الـ Validation شغال على السيرفر حتى لو شلنا `required` من الـ DevTools
+- [ ] رسالة حقيقية بتوصل على `CONTACT_TO_EMAIL`، و Reply عليها بيروح لإيميل اللي بعت
+- [ ] لو الـ Honeypot مليان، الفورم بيقول Success ومفيش إيميل بيتبعت
+- [ ] لو الـ API Key غلط، بتظهر رسالة Error عامة بتشاور على LinkedIn، ومفيش تفاصيل داخلية في الـ Response
+- [ ] الزرار بيبقى `Sending…` و Disabled وقت الإرسال
+- [ ] الـ Errors بتتقري بقارئ الشاشة (`aria-invalid` و `aria-describedby` و `role="alert"`)
+- [ ] مفيش Secret في أي ملف بيروح للـ Browser (نعمل Search في `.next/static` على `RESEND`)
+- [ ] `ContactForm` هو الـ Client Component الوحيد الجديد
+- [ ] `npm run lint` بيعدي من غير Errors
+- [ ] `npm run build` بيعدي من غير Errors، و `/contact` بتطلع `○ (Static)` أو `◐ (Partial Prerender)`
+- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+
+## Open questions / Notes
+
+- **وسيلة استقبال الرسايل:** **Decision:** Resend بـ `fetch` على الـ REST API، من غير SDK. اتكتب في section 7 و section 9 في `docs/portfolio.md`.
+- **الإيميل اللي بيستقبل (`CONTACT_TO_EMAIL`):** **Decision:** Inbox خاص، في الـ Env Variables بس (`.env.local` و Vercel). مفيش إيميل عام على الموقع (قرار Task 04).
+- **الإيميل اللي بيبعت (`CONTACT_FROM_EMAIL`):** **Decision:** `onboarding@resend.dev` مؤقتاً، ويتغير لإيميل على الـ Domain النهائي في Task 11.
+- **حقل "Reason":** **Decision:** نضيفه كـ Radio Buttons (Hiring / Freelance / Consultation / Other) جوه `ContactForm`، ومفيش `NeuSelect` جديد. الـ Reason بيظهر في الـ Subject.
+- **Rate Limiting:** **Decision:** الـ Honeypot بس دلوقتي، ونضيف Cloudflare Turnstile بعدين لو جالنا Spam.
+- **Notes:** مفيش إيميل عام، فالفورم هو الطريقة الوحيدة المباشرة للتواصل غير LinkedIn. لازم يتجرب برسالة حقيقية قبل الـ Merge.
