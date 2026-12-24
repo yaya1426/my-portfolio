@@ -6,9 +6,9 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟣 Implemented |
+| **Status** | 🔵 In Progress |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Not Reviewed |
+| **Code Review** | ❌ Changes Requested |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
@@ -24,6 +24,7 @@
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ Tokens والخطوط والـ Theme والـ Primitives خلصوا؛ الـ Lint والـ Build عدّوا؛ تجربة الـ Focus بالـ `Tab` لسه يدوي |
+| 2026-12-24 | 🔵 In Progress | Code Review ❌: 1 blocking finding |
 
 ## What is the problem?
 
@@ -230,7 +231,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 - [x] الـ Primitives الست موجودين في `components/ui/` وظاهرين في صفحة الـ Preview، وشكلهم سليم في الـ Theme الاتنين
 - [x] `ThemeToggle` هو الـ Client Component الوحيد، والـ Primitives كلها Server Components
 - [x] الـ Contrast بيعدي WCAG AA للنصوص والـ Accent في الـ Theme الاتنين
-- [ ] كل Interactive Element ليه Focus State واضح بالـ Keyboard (الـ Classes موجودة على كل Element والـ CSS متولد، بس الـ `Tab` الحقيقي متجربش، شوف الـ Implementation Notes)
+- [x] كل Interactive Element ليه Focus State واضح بالـ Keyboard (اتأكد في الـ Code Review بـ CDP Focus Emulation: الـ 8 Elements بيطلعوا `:focus-visible` بـ Outline 2px بلون الـ Accent في الـ Theme الاتنين)
 - [x] الـ Transitions بتقف مع `prefers-reduced-motion: reduce`
 - [x] `docs/portfolio.md` متحدث (Phase 1 والقرارات المفتوحة)
 - [x] `npm run lint` بيعدي من غير Errors
@@ -270,6 +271,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 - جديد: `app/fonts.ts`، `lib/cn.ts`، `components/layout/theme-script.ts`، `components/layout/ThemeToggle.tsx`، `components/ui/{NeuCard,NeuButton,NeuInput,NeuTextarea,Badge,Section}.tsx`
 - اتعدل: `app/globals.css`، `app/layout.tsx`، `app/page.tsx` (Preview مؤقت)، `docs/portfolio.md`
 - Folder جديد: `lib/`
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ❌ Changes Requested
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `○ /`، `○ /_not-found`)
+- `npm run dev`: ✅ (`/` 200، `/missing` 404 زي المتوقع، مفيش Errors في الـ Terminal، ومفيش Issues في الـ Next Dev Overlay)
+- Focus: ✅ اتجرب بـ `Emulation.setFocusEmulationEnabled`. كل الـ 8 Interactive Elements بيطلعوا `:focus-visible` بـ `2px solid` بلون الـ Accent (`#b93f0b` في الـ Light و `#f97316` في الـ Dark).
+
+### Findings
+- 🔴 `components/layout/theme-script.ts:5-9` و `components/layout/ThemeToggle.tsx:9-11`: `resolveTheme()` بيقرا `localStorage` من غير `try/catch`، وبيتنده جوه `useLayoutEffect`. لو الـ Storage مقفول (زي Chrome مع "Block all site data" أو Safari في بعض أوضاع الـ Privacy)، مجرد الوصول لـ `localStorage` بيعمل Throw لـ `SecurityError`، والـ Error جوه Layout Effect بيوصل لأقرب Error Boundary ويوقع الصفحة كلها. الـ Inline Script والـ `toggle()` محميين بـ `try/catch`، بس ده لأ. **الحل:** `resolveTheme()` يلف القراية بـ `try/catch` ويرجع لـ `prefers-color-scheme` لو حصل Error. (ref: `app/guides/preventing-flash-before-hydration.md`: "The `try/catch` handles cases where `localStorage` is unavailable.")
+- 🟡 `components/ui/NeuButton.tsx:24`: الـ `disabled:*` Styles بتشتغل على `<button>` بس، ومالهاش تأثير على نسخة الـ `Link`. محدش بيستخدم Link Disabled دلوقتي، بس لو احتجناه بعدين يبقى Prop صريح (`aria-disabled` + Styles) بدل ما نعتمد على `disabled:`.
+- 🟡 `components/layout/theme-script.ts`: الملف ده Logic مش Component، بس هو في `components/layout/`. مقبول لأنه خاص بالـ `ThemeToggle` والـ Layout بس، ومكتوب في الـ Folder Tree في `docs/portfolio.md`. لو اتضاف Theme Logic تاني ممكن يتنقل لـ `lib/theme.ts`.
+- 🟢 `components/ui/NeuButton.tsx:23`: `hover:shadow-raised-sm` بيفضل لازق بعد الـ Tap على الموبايل. ممكن نخليه `[@media(hover:hover)]:hover:…` في Phase 8 (Polish).
+- 🟢 `components/layout/ThemeToggle.tsx`: الـ Toggle مبيسمعش لـ `storage` Event، فلو اليوزر غيّر الـ Theme في Tab تانية، الـ Tab دي مش هتتغير غير بعد Refresh. مش مهم في Portfolio.
+- 🟢 `components/ui/Section.tsx:9`: لو اتبعت `title` من غير `id`، الـ `<section>` مبيبقاش له `aria-labelledby`، فمش هيظهر كـ Region باسم. ممكن نستخدم `useId()` كـ Fallback.
 
 ## Open questions / Notes
 
