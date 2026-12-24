@@ -86,6 +86,7 @@ my-portifolio/
 ├── public/                   # Favicon وأي Static Files
 ├── docs/
 │   ├── portfolio.md          # الملف ده
+│   ├── who-am-i.md           # بياناتي الشخصية: مصدر محتوى data/
 │   ├── nextjs-best-practices.md  # مرجع الـ Code Review
 │   └── tasks/{todo,done}/    # ملفات الـ Tasks
 └── .cursor/skills/           # Skills الـ Task Workflow
@@ -98,6 +99,8 @@ my-portifolio/
 - أي Component ميبقاش Client (`"use client"`) إلا لو محتاج State أو Events أو Browser APIs.
 - الـ Components مبتعرفش البيانات بتيجي منين، بتاخدها Props. الـ Pages بس هي اللي بتقرا من `data/`.
 - تعديل المحتوى يحصل في `data/` بس، من غير ما نلمس الـ Components.
+- `docs/who-am-i.md` هو المصدر الوحيد للبيانات الشخصية. ملفات `data/` بتتبني منه، وأي تعديل في المحتوى يحصل فيه الأول وبعدين في `data/`.
+- ممنوع نخترع أي تاريخ أو رقم أو شركة أو Link مش مكتوب في `docs/who-am-i.md`، وأي حاجة مكتوب عليها TODO نسأل عليها.
 - الـ Helpers العامة (زي `cn` لدمج الـ `className`) في `lib/`.
 - الـ Primitives بتستخدم Logical Properties (`ps-*` / `pe-*` / `ms-*` / `me-*`) بدل `pl-*` / `pr-*`، عشان لو ضفنا عربي بعدين يبقى الـ RTL سهل.
 
@@ -232,6 +235,8 @@ type Contact = {
 
 ### Phase 2: Data Layer
 
+- [x] كتابة `docs/who-am-i.md` كمصدر للبيانات الشخصية + الصورة الشخصية `data/images/yahya.jpeg` (Task 03)
+- [ ] مطابقة `docs/who-am-i.md` مع الـ Data Models وحل الفروقات (متسجلة في Task 03)
 - [ ] كتابة الـ Types في `data/types.ts`
 - [ ] `data/profile.ts`: الاسم، الـ Title، الـ Intro، الـ Bio، الصورة
 - [ ] `data/skills.ts`
