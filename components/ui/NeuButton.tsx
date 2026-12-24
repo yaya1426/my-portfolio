@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentProps, ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
 
 type Variant = "default" | "accent";
@@ -10,7 +10,7 @@ type StyleProps = {
   size?: Size;
 };
 
-type ButtonProps = ComponentPropsWithoutRef<"button"> & StyleProps & {
+type ButtonProps = ComponentProps<"button"> & StyleProps & {
   href?: undefined;
 };
 
@@ -34,13 +34,16 @@ const sizes: Record<Size, string> = {
   icon: "size-12 rounded-full",
 };
 
-export function NeuButton({
+export function neuButtonClasses({
   variant = "default",
   size = "md",
   className,
-  ...props
-}: NeuButtonProps) {
-  const classes = cn(base, variants[variant], sizes[size], className);
+}: StyleProps & { className?: string } = {}) {
+  return cn(base, variants[variant], sizes[size], className);
+}
+
+export function NeuButton({ variant, size, className, ...props }: NeuButtonProps) {
+  const classes = neuButtonClasses({ variant, size, className });
 
   if (props.href !== undefined) {
     return <Link className={classes} {...props} />;
