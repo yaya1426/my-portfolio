@@ -6,15 +6,15 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟣 Implemented |
+| **Status** | 🟢 Done |
 | **Implemented** | ✅ Yes |
 | **Code Review** | ✅ Approved |
-| **Merged** | ❌ No |
+| **Merged** | ✅ Yes |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
 | **Reviewed On** | 2026-12-24 |
-| **Merged On** | — |
+| **Merged On** | 2026-12-24 |
 | **Branch** | `task/06-home-page` |
 
 ### Status History
@@ -25,6 +25,7 @@
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الـ Home اتبنت (Hero + About + Skills + Experience + Featured) بـ CSS Animations و Scroll Reveal |
 | 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
+| 2026-12-24 | 🟢 Done | اتعملها Merge على main واتنقلت لـ done/ |
 
 ## What is the problem?
 
