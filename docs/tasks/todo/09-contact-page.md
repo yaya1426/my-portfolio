@@ -8,12 +8,12 @@
 | --- | --- |
 | **Status** | 🟣 Implemented |
 | **Implemented** | ✅ Yes |
-| **Code Review** | ❌ Not Reviewed |
+| **Code Review** | ✅ Approved |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
 | **Implemented On** | 2026-12-24 |
-| **Reviewed On** | — |
+| **Reviewed On** | 2026-12-24 |
 | **Merged On** | — |
 | **Branch** | `task/09-contact-page` |
 
@@ -24,6 +24,7 @@
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
 | 2026-12-24 | 🟣 Implemented | الصفحة والفورم والـ Action جاهزين؛ تجربة الإيميل الحقيقي قبل الـ Finalize |
+| 2026-12-24 | 🟣 Implemented | Code Review ✅ Approved |
 
 ## What is the problem?
 
@@ -186,6 +187,23 @@ export function ContactForm({ action }: { action: (s: ContactState, f: FormData)
   - الـ Wrong Key اتجرب بـ `.env.local` مؤقت (`re_invalid_test_key`) واتمسح بعدها.
   - الـ Search في `.next/static` على `RESEND` و `api.resend.com` والـ Key المؤقت ملقاش حاجة.
 - **فاضل:** تجربة إرسال حقيقية بالـ Resend Key (البند ده والـ Subject مش متعلّم عليهم). القرار إنها تتعمل قبل `finalize-task`.
+
+## Code Review
+
+**Date:** 2026-12-24 — **Result:** ✅ Approved
+**Fix rounds:** 0
+
+### Checks
+- `npm run lint`: ✅
+- `npm run build`: ✅ (routes: `/contact` ○، `/` ○، `/projects` ○، `/projects/[slug]` ◐ + 13 ○)
+- `npm run dev`: ✅ (`/contact` و `/` و `/projects` و `/projects/tabby` بـ 200، `h1` واحد، الـ title والـ canonical صح، مفيش `mailto:` أو `tel:`، الـ Navbar معلّم على Contact، الـ Honeypot برا الـ Tab Order، عمودين 2:3 على 1280px، ومفيش Errors أو Hydration Warnings أو Insights)
+
+### Findings
+- 🟡 `app/contact/actions.ts:45`: الـ `name` بيدخل في الـ Subject. الـ `trim()` بيشيل المسافات من الأطراف بس، فـ Request متعمل بإيد ممكن يبعت `\r\n` جوه الاسم. Resend بياخد JSON (مفيش SMTP Header Injection)، بس يستاهل نشيل الـ Control Characters من الـ `name` قبل الـ Subject.
+- 🟡 `components/sections/ContactForm.tsx:41`: لما فيه Field Errors، الـ Focus بيفضل على زرار الإرسال. نقل الـ Focus لأول حقل غلط بيسهّل التصليح بالـ Keyboard وقارئ الشاشة.
+- 🟢 `app/contact/actions.ts:56`: الـ `!` على `reasonLabel` مضمون بعد الـ Validation، بس ممكن الـ `validate` يرجع الـ Reason المتحقق منه بدل البحث مرتين.
+- 🟢 `components/sections/ContactForm.tsx:31`: بعد الـ Success مفيش طريقة تبعت رسالة تانية من غير Reload. مش مطلوب في الـ Task.
+- ℹ️ تجربة الإيميل الحقيقي (والـ Subject) لسه مستنية الـ Resend Key، حسب الـ Decision. لازم تتعمل قبل `finalize-task`.
 
 ## Open questions / Notes
 
