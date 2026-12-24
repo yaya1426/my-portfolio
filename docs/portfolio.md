@@ -77,7 +77,7 @@ my-portifolio/
 ├── components/               # كل الـ Components (Server و Client)
 │   ├── ui/                   # Primitives: NeuCard, NeuButton, NeuInput, Badge, SocialIcon (+ Menu/Close)...
 │   ├── layout/               # Navbar, NavLink, MobileMenu, Footer, ThemeToggle, theme-script.ts
-│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, Reveal
+│   └── sections/             # Hero, BackgroundShapes, AboutSection, SkillsSection, ExperienceSection, ProjectCard, FeaturedProjects, WorkGrid, Reveal
 ├── lib/                      # Helpers عامة مش Components
 │   ├── cn.ts                 # دمج الـ className
 │   ├── format-period.ts      # عرض الـ Period ("Aug 2025 – Present")
@@ -312,9 +312,9 @@ type Contact = {
 ### Phase 5: Projects Page (`/projects`)
 
 - [x] `ProjectCard` (اتعمل في Task 06)
-- [ ] Grid لكل المشاريع
-- [ ] Filter بالـ `type` (Projects / Experience / Consultation)
-- [ ] Metadata للصفحة
+- [x] Grid لكل المشاريع
+- [x] Filter بالـ `type` (Projects / Experience / Consultation)
+- [x] Metadata للصفحة
 
 ### Phase 6: Project Details (`/projects/[slug]`)
 

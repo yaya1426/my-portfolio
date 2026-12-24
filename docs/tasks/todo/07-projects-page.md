@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/07-projects-page` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | صفحة `/projects` (Work) بـ `WorkGrid` و Filter بالـ `type` |
 
 ## What is the problem?
 
@@ -92,17 +93,33 @@ Client Component بـ `useState` بس (الـ URL مبيتغيرش):
 
 ### 6. التحقق (Definition of Done)
 
-- [ ] `/projects` بترجع 200 وبتعرض الـ 13 عنصر
-- [ ] الـ Filter بيعرض العدد الصح لكل نوع، وبيغير الـ Grid من غير Reload
-- [ ] الـ Filter شغال بالـ Keyboard (`Tab` و `Enter`/`Space`)، والـ Active عليه `aria-pressed="true"`
-- [ ] كل Card بتودّي على `/projects/[slug]`
-- [ ] من غير JS الصفحة بتعرض كل الشغل
-- [ ] الـ Grid سليم على Mobile و Tablet و Desktop، وفي الـ Theme الاتنين
-- [ ] الـ `<title>` بيطلع `Work — Yahya ElAraby`، والـ Navbar معلّم على Work
-- [ ] `WorkGrid` هو الـ Client Component الوحيد الجديد
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors، و `/projects` بتطلع `○ (Static)` أو `◐ (Partial Prerender)`
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+- [x] `/projects` بترجع 200 وبتعرض الـ 13 عنصر
+- [x] الـ Filter بيعرض العدد الصح لكل نوع، وبيغير الـ Grid من غير Reload
+- [x] الـ Filter شغال بالـ Keyboard (`Tab` و `Enter`/`Space`)، والـ Active عليه `aria-pressed="true"`
+- [x] كل Card بتودّي على `/projects/[slug]`
+- [x] من غير JS الصفحة بتعرض كل الشغل
+- [x] الـ Grid سليم على Mobile و Tablet و Desktop، وفي الـ Theme الاتنين
+- [x] الـ `<title>` بيطلع `Work — Yahya ElAraby`، والـ Navbar معلّم على Work
+- [x] `WorkGrid` هو الـ Client Component الوحيد الجديد
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors، و `/projects` بتطلع `○ (Static)` أو `◐ (Partial Prerender)`
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console (ومفيش Hydration Warnings)
+
+## Implementation Notes
+
+- **اللي اتعمل:** صفحة `/projects` على Next.js 16.5.3، بعنوان "Work" (`h1`)، و Intro سطر واحد، و `WorkGrid` بيعرض الـ 13 عنصر بترتيب `getAllWork()`. الـ Metadata: `title: "Work"` (بيطلع `Work — Yahya ElAraby` من الـ Template)، و `description` مبني من `profile.name`، و `alternates.canonical: "/projects"`.
+- **`WorkGrid`:** Client Component بـ `useState`. 4 Buttons جوه `role="group"` و `aria-label="Filter by type"`، وكل واحد عليه `aria-pressed`. العدد بيتحسب من الـ `items`. الـ Active بـ `shadow-inset` + `text-accent`. فيه `<p aria-live="polite" className="sr-only">` بيقول مثلاً "Consultations: showing 4 of 13". الـ Grid: عمود على الموبايل، 2 على `md`، 3 على `lg`. الـ Cards بـ `ProjectCard headingLevel="h2"` عشان تبقى تحت الـ `h1` مباشرة.
+- **انحرافات عن الـ How:**
+  - الـ Tabs مش مبنية على `NeuButton`، لأن `NeuButton` فيه `shadow-raised` ثابت و `cn()` مبيشيلش الـ Classes المتعارضة، فالـ `shadow-inset` بتاع الـ Active مكانش هيشتغل. الـ Classes مكتوبة في `WorkGrid` بنفس أسلوب `NavLink`.
+  - رسالة قارئ الشاشة بقت "<Filter>: showing N of 13" بدل "Showing 4 consultations"، عشان متحتاجش Singular/Plural لكل نوع.
+  - الـ Labels بتتكتب كـ String واحد (`` `${label} (${count})` ``)، لأن الـ Text Nodes المنفصلة كانت بتطلع الـ Accessible Name "All ( 13 )".
+- **التحقق:**
+  - الـ Server HTML: `title` = `Work — Yahya ElAraby`، و `h1` واحد، و 13 `<article>`، و 13 Link مختلف لـ `/projects/<slug>`، و `All` عليه `aria-pressed="true"`، و Link الـ Work عليه `aria-current="page"`. يعني من غير JS كل الشغل ظاهر.
+  - في الـ Browser: Consultations بيعرض 4 Cards كلها Consultation، والـ URL مبيتغيرش ومفيش Reload.
+  - الـ Grid اتقاس: عمود على 380px، و 2 على 768px، و 3 على 1280px، ومفيش Horizontal Scroll.
+  - الـ Screenshots في الـ Theme الاتنين سليمة. الـ Dev Overlay مفيهوش Issues، والـ Terminal كله 200.
+  - **الـ Keyboard:** الـ Filters عناصر `<button type="button">` Native وبتاخد Focus (`tabIndex` 0)، فـ `Enter` و `Space` بيشتغلوا من الـ Browser نفسه. الـ Browser Tool بيبعت Key Events Untrusted، فالضغط الفعلي اتجرب بالـ `click()` بس.
+- **ملفات اتضافت:** `app/projects/page.tsx`، `components/sections/WorkGrid.tsx`. اتعدّل: `docs/portfolio.md` (section 4 و Phase 5).
 
 ## Open questions / Notes
 
