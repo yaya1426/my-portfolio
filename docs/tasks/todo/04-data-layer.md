@@ -6,13 +6,13 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🔵 In Progress |
-| **Implemented** | ❌ No |
+| **Status** | 🟣 Implemented |
+| **Implemented** | ✅ Yes |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
 | **Started** | 2026-12-24 |
-| **Implemented On** | — |
+| **Implemented On** | 2026-12-24 |
 | **Reviewed On** | — |
 | **Merged On** | — |
 | **Branch** | `task/04-data-layer` |
@@ -23,6 +23,7 @@
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
 | 2026-12-24 | 🔵 In Progress | بدأنا التنفيذ |
+| 2026-12-24 | 🟣 Implemented | الـ Types والبيانات والـ Helpers جاهزة، والـ Lint والـ Build عدّوا |
 
 ## What is the problem?
 
@@ -214,19 +215,47 @@ export function formatPeriod(period: Work["period"]): string
 
 ### 8. التحقق (Definition of Done)
 
-- [ ] كل الفروقات اللي في Task 03 (الخطوة 6) اتحلت، و section 5 في `docs/portfolio.md` مطابق لـ `data/types.ts`
-- [ ] الملفات `types.ts` و `profile.ts` و `skills.ts` و `experience.ts` و `consultations.ts` و `projects.ts` و `contact.ts` و `work.ts` موجودة في `data/`
-- [ ] كل معلومة في `data/` موجودة في `docs/who-am-i.md` (مقارنة سطر بسطر)، ومفيش تاريخ أو رقم أو Link متخترع
-- [ ] مفيش TODO لسه مفتوح في `docs/who-am-i.md`، أو كل TODO متبقي عليه قرار مكتوب (مثلاً "مفيش تليفون")
-- [ ] `getAllWork()` بترجع 13 عنصر مترتبين من الأحدث، و `getAllWork("consultation")` بترجع 4
-- [ ] `getWorkBySlug("tabby")` بترجع Tabby، و `getWorkBySlug("missing")` بترجع `undefined`
-- [ ] `getFeaturedWork()` بترجع بس العناصر اللي عليها `Featured: yes` في `docs/who-am-i.md` (6 عناصر)
-- [ ] `profile.stats` فيه الأرقام الأربعة، وكلهم مكتوبين في `docs/who-am-i.md`
-- [ ] `formatPeriod` بيطلع `Aug 2025 – Oct 2026` و `Sep 2022 – Present` صح
-- [ ] مفيش `any` في `data/`، و `tsc` مش بيطلع Errors (جزء من `npm run build`)
-- [ ] `npm run lint` بيعدي من غير Errors
-- [ ] `npm run build` بيعدي من غير Errors
-- [ ] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console
+- [x] كل الفروقات اللي في Task 03 (الخطوة 6) اتحلت، و section 5 في `docs/portfolio.md` مطابق لـ `data/types.ts`
+- [x] الملفات `types.ts` و `profile.ts` و `skills.ts` و `experience.ts` و `consultations.ts` و `projects.ts` و `contact.ts` و `work.ts` موجودة في `data/`
+- [x] كل معلومة في `data/` موجودة في `docs/who-am-i.md` (مقارنة سطر بسطر)، ومفيش تاريخ أو رقم أو Link متخترع
+- [x] مفيش TODO لسه مفتوح في `docs/who-am-i.md`، أو كل TODO متبقي عليه قرار مكتوب (مثلاً "مفيش تليفون")
+- [x] `getAllWork()` بترجع 13 عنصر مترتبين من الأحدث، و `getAllWork("consultation")` بترجع 4
+- [x] `getWorkBySlug("tabby")` بترجع Tabby، و `getWorkBySlug("missing")` بترجع `undefined`
+- [x] `getFeaturedWork()` بترجع بس العناصر اللي عليها `Featured: yes` في `docs/who-am-i.md` (6 عناصر)
+- [x] `profile.stats` فيه الأرقام الأربعة، وكلهم مكتوبين في `docs/who-am-i.md`
+- [x] `formatPeriod` بيطلع `Aug 2025 – Oct 2026` و `Sep 2022 – Present` صح
+- [x] مفيش `any` في `data/`، و `tsc` مش بيطلع Errors (جزء من `npm run build`)
+- [x] `npm run lint` بيعدي من غير Errors
+- [x] `npm run build` بيعدي من غير Errors
+- [x] `npm run dev` شغال، والصفحات المتأثرة بتشتغل من غير Errors في الـ Terminal أو الـ Browser Console
+
+## Implementation Notes
+
+**اللي اتعمل (Next.js 16.5.3، TypeScript strict):**
+
+- `data/types.ts` مطابق لـ section 5 في `docs/portfolio.md`، والفرق الوحيد عن الخطة الأصلية إن `period.from` بقى Optional (الـ Decision بتاع Kalam Fel Barmaga).
+- ملفات البيانات اتنقلت من `docs/who-am-i.md` حرفياً: 6 Experience، 4 Consultations، 3 Projects، 21 Skill في 5 Categories، و 4 Socials. `email` و `phone` مش موجودين في `data/contact.ts`.
+- `data/skills.ts` بيستخدم Helper صغير `group(category, names)` عشان الـ Category متتكررش على كل Skill.
+- `data/work.ts`: الـ Helpers التلاتة + Check وقت الـ Import بيعمل `throw` لو فيه Slug متكرر (اتجرب بـ Slug متكرر في نسخة Compiled في `/tmp` وطلع الـ Error).
+- `lib/format-period.ts`: `Intl.DateTimeFormat` بـ `timeZone: "UTC"` ومعمول مرة واحدة على مستوى الـ Module. بيرجع `""` لو مفيش `from`، وشهر واحد لو `from === to`، والـ `note` جنب تاريخ البداية.
+- الـ Helpers اتجربت بـ `tsc` لـ CommonJS في `/tmp` و Node:
+  - `getAllWork()` = 13 بالترتيب: `yehia-tech-platform`، `yehia-tech`، `kalam-fel-barmaga`، `mawid`، `tabby`، `breadfast`، `kemet-trading`، `yassir`، `barakah`، `the-brief`، `andela`، `itps-corporate`، `alreq-almanshour`.
+  - `getAllWork("consultation")` = 4، و `getFeaturedWork()` = 6.
+  - `formatPeriod`: `Jul 2026 (launch) – Present`، `Sep 2022 – Present`، `Oct 2026`، `Aug 2025 – Oct 2026`، و `""` لـ Kalam.
+- `npm run lint` و `npm run build` عدّوا، و `/` بيرجع 200 في `npm run dev` من غير Errors أو Prerender Insights.
+
+**الفروقات عن الـ How:**
+
+- `period.from` Optional، و `byNewest` بيستخدم `from ?? ""`، فـ Kalam (من غير تاريخ ولسه شغال) بيجي آخر واحد بين الـ Present.
+- عنوان The Brief اتكتب زي الملف بالظبط: `The Brief (previously Creatopy)`. لو عايزين `Creatopy` كـ Subtitle بعدين، ده محتاج Field جديد.
+- الـ Link Labels: `Website` (yehia.tech)، `Playlist` (Kalam)، `Watch on YouTube` (Mawid)، زي أمثلة الـ Decision.
+- لسه مفيش صفحة بتعمل Import لـ `data/`، فالـ Dev Server مجربش الـ Data بشكل مباشر. التحقق من الـ Types حصل في الـ `tsc` بتاع الـ Build (بيشمل كل ملفات `.ts`).
+
+**الملفات اللي اتضافت:**
+
+- `data/types.ts`، `data/profile.ts`، `data/skills.ts`، `data/experience.ts`، `data/consultations.ts`، `data/projects.ts`، `data/contact.ts`، `data/work.ts`
+- `lib/format-period.ts`
+- اتعدلوا: `docs/who-am-i.md` (Stats، وقفل كل الـ TODOs)، و `docs/portfolio.md` (sections 4 و 5 و 10)
 
 ## Open questions / Notes
 
