@@ -1,15 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Work, WorkType } from "@/data/types";
+import type { Work } from "@/data/types";
 import { Badge } from "@/components/ui/Badge";
 import { NeuCard } from "@/components/ui/NeuCard";
 import { formatPeriod } from "@/lib/format-period";
-
-const typeLabels: Record<WorkType, string> = {
-  project: "Project",
-  experience: "Experience",
-  consultation: "Consultation",
-};
+import { workTypeLabels } from "@/lib/work-type";
 
 type ProjectCardProps = {
   work: Work;
@@ -34,7 +29,7 @@ export function ProjectCard({ work, headingLevel: Heading = "h3" }: ProjectCardP
           className="mb-6 aspect-video w-full rounded-neu object-cover"
         />
       )}
-      <Badge className="self-start">{typeLabels[work.type]}</Badge>
+      <Badge className="self-start">{workTypeLabels[work.type]}</Badge>
       <Heading className="mt-4 text-xl font-bold">
         {/* The ::after overlay makes the whole card clickable with a single link. */}
         <Link
