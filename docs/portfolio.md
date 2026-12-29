@@ -249,7 +249,7 @@ type Contact = {
 - الحقول: Name، Email، Reason (Hiring / Freelance / Consultation / Other)، Message.
 - حماية بسيطة من الـ Spam: Honeypot Field بس، و Cloudflare Turnstile بعدين لو جالنا Spam.
 - **قرار:** الرسايل بتوصل بـ Resend عن طريق `fetch` على الـ REST API، من غير SDK (Task 09).
-- الإيميل اللي بيستقبل (`CONTACT_TO_EMAIL`) خاص، وفي الـ Env Variables بس. الإيميل اللي بيبعت `onboarding@resend.dev` لحد ما الـ Domain يتعمله Verify في Task 11.
+- الإيميل اللي بيستقبل (`CONTACT_TO_EMAIL`) خاص، وفي الـ Env Variables بس. الإيميل اللي بيبعت `onboarding@resend.dev` لحد ما يبقى فيه Custom Domain نعمله Verify في Resend.
 - الفورم هو الطريقة الوحيدة المباشرة للتواصل (مفيش إيميل عام)، فلازم يتجرب برسالة حقيقية.
 - `import "server-only"` من غير ما نسطب الـ Package، لأن Next بيتعامل معاه داخلياً (`app/guides/data-security.md`). نسطبه بس لو Lint Rule اشتكت (Task 09).
 - ملف `"use server"` بيعمل Export لـ Async Functions بس، فالـ Constants والـ Types المشتركة مع الفورم في `lib/contact-form.ts`.
@@ -273,7 +273,7 @@ type Contact = {
 - [x] مكتبة Animation: **لأ**، CSS Keyframes + `IntersectionObserver` بس (Task 06).
 - [x] وسيلة استقبال رسايل الـ Contact Form: **Resend** بـ `fetch` على الـ REST API (Task 09).
 - [x] الـ Hosting: **Vercel**، بنبدأ بالـ Hobby وننقل لـ Pro لو الاستخدام بقى تجاري (Task 11).
-- [ ] الـ Domain: يتحسم في أول Task 11. الـ Primary من غير `www`، و `www` بيعمل Redirect.
+- [x] الـ Domain: عنوان **`.vercel.app`** المجاني دلوقتي، و Custom Domain بعدين (الـ Primary من غير `www`) (Task 11).
 - [x] الـ Git Host: **GitHub** (`yaya1426`) **Public** (Task 11).
 - [x] Analytics: **مفيش** دلوقتي (Task 11).
 - [x] الأيقونات: **Inline SVG**، من غير مكتبة (Task 05).
@@ -368,7 +368,7 @@ type Contact = {
 
 - [ ] `npm run build` من غير Errors
 - [ ] Deploy
-- [ ] ربط الـ Domain
+- [ ] الموقع Live على `.vercel.app` (الـ Custom Domain بعدين)
 - [ ] تجربة الموقع كله Live على الموبايل والديسكتوب
 
 ---

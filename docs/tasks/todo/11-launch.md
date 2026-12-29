@@ -6,12 +6,12 @@
 
 | البند | القيمة |
 | --- | --- |
-| **Status** | 🟡 To Do |
+| **Status** | 🔵 In Progress |
 | **Implemented** | ❌ No |
 | **Code Review** | ❌ Not Reviewed |
 | **Merged** | ❌ No |
 | **Created** | 2026-12-24 |
-| **Started** | — |
+| **Started** | 2026-12-29 |
 | **Implemented On** | — |
 | **Reviewed On** | — |
 | **Merged On** | — |
@@ -22,6 +22,7 @@
 | التاريخ | الحالة | ملاحظات |
 | --- | --- | --- |
 | 2026-12-24 | 🟡 To Do | اتكتبت التاسك |
+| 2026-12-29 | 🔵 In Progress | بدأنا التنفيذ |
 
 ## What is the problem?
 
@@ -70,14 +71,12 @@ Vercel (حسب `app/getting-started/deploying.md`)، بنبدأ بالـ Hobby P
 
 ### 5. الـ Domain
 
-- الـ Domain بيتحسم في أول التاسك دي (شوف الـ Open Questions)، وبعدين نشتريه أو نستخدمه، ونضيفه في Vercel، ونظبط الـ DNS (`A` أو `CNAME` حسب اللي Vercel بيطلبه).
-- الـ Primary من غير `www`، و `www` بيعمل Redirect عليه.
-- HTTPS بيتعمل أوتوماتيك، نتأكد إنه شغال.
-- نحدّث `NEXT_PUBLIC_SITE_URL` بالـ Domain النهائي ونعمل Redeploy.
+- دلوقتي: عنوان `.vercel.app` المجاني، و HTTPS شغال عليه أوتوماتيك. `NEXT_PUBLIC_SITE_URL` في الـ Production هو العنوان ده.
+- بعدين (برّه التاسك دي): نضيف Custom Domain في Vercel، الـ Primary من غير `www`، ونحدّث `NEXT_PUBLIC_SITE_URL` ونعمل Redeploy.
 
 ### 6. الإيميل في الـ Production
 
-- الـ `CONTACT_FROM_EMAIL` كان `onboarding@resend.dev` (قرار Task 09)، فنعمل Verify للـ Domain في Resend (DNS Records: SPF و DKIM)، ونغير الـ From لإيميل على الـ Domain. بعدها `CONTACT_TO_EMAIL` ممكن يبقى أي Inbox خاص.
+- الـ `CONTACT_FROM_EMAIL` بيفضل `onboarding@resend.dev` لحد ما يبقى فيه Domain نعمله Verify، فـ `CONTACT_TO_EMAIL` لازم يبقى إيميل حساب Resend نفسه.
 - نبعت رسالة حقيقية من الفورم على الـ Live Site.
 
 ### 7. تجربة الموقع Live
@@ -106,8 +105,8 @@ Vercel (حسب `app/getting-started/deploying.md`)، بنبدأ بالـ Hobby P
 - [ ] الـ Repo على Remote، ومفيش Secrets فيه
 - [ ] `README.md` متحدث
 - [ ] `npm run build` محلياً وعلى Vercel من غير Errors
-- [ ] الموقع Live على الـ Domain بـ HTTPS، والـ `www` بيعمل Redirect على الـ Domain من غير `www`
-- [ ] `NEXT_PUBLIC_SITE_URL` هو الـ Domain النهائي، والـ Canonical والـ OG والـ Sitemap بيستخدموه
+- [ ] الموقع Live على عنوان `.vercel.app` بـ HTTPS
+- [ ] `NEXT_PUBLIC_SITE_URL` هو العنوان الـ Live، والـ Canonical والـ OG والـ Sitemap بيستخدموه
 - [ ] رسالة من الفورم على الـ Live Site وصلت، والـ Subject فيه الـ Reason (`Portfolio [Hiring]: …`)، والـ Reply بيروح للي بعت. دي أول تجربة إرسال حقيقية (اتأجلت من Task 09).
 - [ ] كل الصفحات شغالة على موبايل حقيقي وعلى Desktop في الـ Theme الاتنين
 - [ ] الـ OG Preview سليم على LinkedIn
@@ -120,7 +119,8 @@ Vercel (حسب `app/getting-started/deploying.md`)، بنبدأ بالـ Hobby P
 ## Open questions / Notes
 
 - **الـ Hosting:** **Decision:** Vercel، بنبدأ بالـ Hobby وننقل لـ Pro لو الاستخدام بقى تجاري بشكل واضح. اتكتب في section 9 في `docs/portfolio.md`.
-- **الـ Domain:** **Decision:** لسه متحسمش، ويتحسم في أول التاسك دي قبل أي Implementation (القاعدة: مفيش Implementation وفيه سؤال مفتوح). لما يتحسم، لازم الاسم بالظبط منك (ممنوع نخمّنه). لحد كده كل Tasks 05 لـ 10 بتشتغل بـ `NEXT_PUBLIC_SITE_URL`.
+- **الـ Domain:** **Decision:** نبدأ بعنوان `.vercel.app` المجاني، والـ Custom Domain بعدين (2026-12-29). يعني خطوات الـ DNS والـ `www` والـ Verify في Resend متأجلة لحد ما يبقى فيه Domain.
+- **إيميل الـ Commits:** **Decision:** الـ Repo يبقى Public والـ History زي ما هو، والـ Gmail بتاع الـ Author ظاهر (2026-12-29).
 - **`www` ولا من غيره:** **Decision:** من غير `www` كـ Primary، و `www` بيعمل Redirect.
 - **الـ Git Host:** **Decision:** GitHub (`yaya1426`) Public. ده آمن لأن مفيش إيميل ولا تليفون في `data/`، والـ Secrets في `.env.local` بس.
 - **Analytics:** **Decision:** مفيش Analytics دلوقتي، ومفيش Package زيادة.

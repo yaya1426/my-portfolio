@@ -13,6 +13,19 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Environment Variables
+
+The site runs without them, but the contact form can't send. Copy [`.env.example`](.env.example) to `.env.local` and fill it in:
+
+- `RESEND_API_KEY`: [Resend](https://resend.com) API key
+- `CONTACT_TO_EMAIL`: private inbox that receives the messages
+- `CONTACT_FROM_EMAIL`: sender address
+- `NEXT_PUBLIC_SITE_URL`: the live URL, set in Vercel for Production only
+
+## Editing Content
+
+Edit [`docs/who-am-i.md`](docs/who-am-i.md) first, then update the matching file in `data/`. Components never hold content.
+
 ## Scripts
 
 - `npm run dev`: start the development server
